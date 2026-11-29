@@ -11,6 +11,7 @@ const NAV = [
   {href: '/admin', label: 'Обзор'},
   {href: '/admin/bookings', label: 'Брони'},
   {href: '/admin/blocked', label: 'Занятые дни'},
+  {href: '/admin/staff', label: 'Работники'},
   {href: '/admin/services', label: 'Услуги и цены'},
   {href: '/admin/gallery', label: 'Галерея'},
   {href: '/admin/quotes', label: 'B2B-запросы'},

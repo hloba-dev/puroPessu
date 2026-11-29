@@ -345,3 +345,58 @@ describe('row level security', () => {
     expect(result.inactive).toBe(1);
   });
 });
+
+describe('worker accounts and shifts', () => {
+  const asRole = async <T,>(role: string, fn: () => Promise<T>): Promise<T> => {
+    await db.exec(`set role ${role}`);
+    try {
+      return await fn();
+    } finally {
+      await db.exec('reset role');
+    }
+  };
+  let worker: string;
+
+  beforeAll(async () => {
+    const {rows} = await db.query<{id: string}>("insert into auth.users (email) values ('anna@staff.puropesu.fi') returning id");
+    worker = rows[0].id;
+    await db.query("insert into staff_accounts (user_id, login, name) values ($1, 'anna', 'Анна')", [worker]);
+  });
+
+  it('refuses a login that is not a plain lowercase name', async () => {
+    const {rows} = await db.query<{id: string}>("insert into auth.users (email) values ('x@staff.puropesu.fi') returning id");
+    await expect(db.query("insert into staff_accounts (user_id, login, name) values ($1, 'Анна!', 'x')", [rows[0].id])).rejects.toThrow(/check/);
+  });
+
+  it('allows one running shift per worker and no end before the start', async () => {
+    await db.query("insert into work_shifts (user_id, started_at) values ($1, now() - interval '2 hours')", [worker]);
+    await expect(db.query('insert into work_shifts (user_id) values ($1)', [worker])).rejects.toThrow(/work_shifts_one_open_idx/);
+    await db.query('update work_shifts set ended_at = now() where user_id = $1 and ended_at is null', [worker]);
+    await db.query('insert into work_shifts (user_id) values ($1)', [worker]);
+    await expect(
+      db.query("insert into work_shifts (user_id, started_at, ended_at) values ($1, now(), now() - interval '1 hour')", [worker])
+    ).rejects.toThrow(/check/);
+    // a running shift cannot be marked as paid
+    await expect(db.query('update work_shifts set paid_at = now() where user_id = $1 and ended_at is null', [worker])).rejects.toThrow(/check/);
+  });
+
+  it('hides accounts and shifts from the worker and from visitors; the server uses the service role', async () => {
+    await db.query("select set_config('request.jwt.claim.sub', $1, false)", [worker]);
+    const seen = await asRole('authenticated', async () => ({
+      accounts: (await db.query('select 1 from staff_accounts')).rows.length,
+      shifts: (await db.query('select 1 from work_shifts')).rows.length,
+      forged: (await db.query('update work_shifts set started_at = started_at - interval \'5 hours\' returning id')).rows.length
+    }));
+    await db.query("select set_config('request.jwt.claim.sub', '', false)");
+    expect(seen).toEqual({accounts: 0, shifts: 0, forged: 0});
+    await expect(asRole('anon', () => db.query('select 1 from work_shifts'))).rejects.toThrow(/permission denied/);
+    const viaServer = await asRole('service_role', async () => (await db.query('select 1 from work_shifts')).rows.length);
+    expect(viaServer).toBe(2);
+  });
+
+  it('removes the account and its shifts together with the login', async () => {
+    await db.query('delete from auth.users where id = $1', [worker]);
+    const {rows} = await db.query<{n: number}>('select (select count(*) from staff_accounts)::int + (select count(*) from work_shifts)::int as n');
+    expect(rows[0].n).toBe(0);
+  });
+});

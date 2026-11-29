@@ -2,8 +2,11 @@ import {NextResponse, type NextRequest} from 'next/server';
 import {createServerClient} from '@supabase/ssr';
 import {isSupabaseConfigured, supabaseAnonKey, supabaseUrl} from './env';
 
-/** Refreshes the Supabase auth session for /admin and bounces anonymous visitors to the login page. */
-export async function updateAdminSession(request: NextRequest) {
+/**
+ * Refreshes the Supabase auth session for a signed-in area (/admin for the owner, /staff for workers)
+ * and bounces anonymous visitors to that area's login page.
+ */
+export async function updateAuthSession(request: NextRequest, area: '/admin' | '/staff') {
   let response = NextResponse.next({request});
   if (!isSupabaseConfigured) return response;
 
@@ -24,10 +27,10 @@ export async function updateAdminSession(request: NextRequest) {
 
   const {pathname} = request.nextUrl;
   // the login page and the magic-link callback must stay reachable without a session
-  const isPublic = pathname.startsWith('/admin/login') || pathname.startsWith('/admin/auth/');
+  const isPublic = pathname.startsWith(`${area}/login`) || pathname.startsWith(`${area}/auth/`);
   if (!user && !isPublic) {
     const url = request.nextUrl.clone();
-    url.pathname = '/admin/login';
+    url.pathname = `${area}/login`;
     url.search = '';
     return NextResponse.redirect(url);
   }

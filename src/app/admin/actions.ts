@@ -5,7 +5,7 @@ import {revalidatePath, revalidateTag} from 'next/cache';
 import {redirect} from 'next/navigation';
 import {z} from 'zod';
 import {locales, type Locale} from '@/i18n/routing';
-import {requireAdmin} from '@/lib/admin/auth';
+import {getAdmin, requireAdmin} from '@/lib/admin/auth';
 import {weekStart} from '@/lib/admin/board';
 import {slugify, uniqueSlug} from '@/lib/admin/slug';
 import {blockFromRow, dayRangeInterval, planClose, planOpen, type DayRange} from '@/lib/booking/blocks';
@@ -25,6 +25,7 @@ import {emailLayout, esc, sendMail} from '@/lib/email/send';
 import {GIFT_VALID_MONTHS} from '@/lib/forms/schema';
 import {formatEur, l10n} from '@/lib/format';
 import {parseEuro} from '@/lib/money';
+import {createsBookings, getStaff, type StaffAccount} from '@/lib/staff/auth';
 import {buildGiftCardPdf} from '@/lib/giftcard-pdf';
 import {localizedUrl} from '@/lib/seo';
 import type {Enums, Json} from '@/lib/supabase/database.types';
@@ -90,9 +91,22 @@ export async function setBookingStatus(form: FormData) {
   revalidatePath('/admin', 'layout');
 }
 
+/**
+ * Gate of the manual booking form, which the owner uses in the admin panel and a worker with the
+ * "creates bookings" permission uses at /staff. `staff` is null for the owner.
+ */
+async function requireBookingCreator(): Promise<{staff: (StaffAccount & {staff_id: number}) | null}> {
+  if (await getAdmin()) return {staff: null};
+  const worker = await getStaff();
+  if (worker && createsBookings(worker.account)) return {staff: worker.account as StaffAccount & {staff_id: number}};
+  // neither: the usual way out to the admin login
+  await requireAdmin();
+  return {staff: null};
+}
+
 /** First order or returning customer — for the live price on the manual booking form. */
 export async function checkManualCustomer(email: string, phone: string): Promise<'first' | 'repeat'> {
-  await requireAdmin();
+  await requireBookingCreator();
   const mail = String(email ?? '').trim().slice(0, 160);
   const tel = normalizePhone(String(phone ?? '')).slice(0, 20);
   return (await getStore().isReturningCustomer(mail, tel)) ? 'repeat' : 'first';
@@ -110,7 +124,7 @@ export interface ManualDay {
  * for a visit of this length. Same rules as the online booking, except that the owner needs no lead time.
  */
 export async function getManualAvailability(durationMin: number): Promise<{days: Record<string, ManualDay>} | {error: true}> {
-  await requireAdmin();
+  const {staff} = await requireBookingCreator();
   const duration = Math.round(Number(durationMin));
   if (!Number.isFinite(duration) || duration < 5 || duration > 16 * 60) return {error: true};
 
@@ -130,7 +144,8 @@ export async function getManualAvailability(durationMin: number): Promise<{days:
           date,
           durationMin: duration,
           settings: {...settings, leadTimeHours: 0},
-          staffIds: schedule.staffIds,
+          // a worker books only their own time
+          staffIds: staff ? schedule.staffIds.filter((id) => id === staff.staff_id) : schedule.staffIds,
           busy,
           now
         }),
@@ -147,8 +162,8 @@ export async function getManualAvailability(durationMin: number): Promise<{days:
 }
 
 export async function createManualBooking(form: FormData) {
-  await requireAdmin();
-  const back = '/admin/bookings/new';
+  const {staff} = await requireBookingCreator();
+  const back = staff ? '/staff/bookings/new' : '/admin/bookings/new';
   const [catalog, settings] = await Promise.all([getCatalog(), getSettings()]);
 
   const slugs = form.getAll('item_slug').map(String);
@@ -229,13 +244,27 @@ export async function createManualBooking(form: FormData) {
   });
   if (!result.ok) fail(back, result.error === 'slot_taken' ? 'Это время уже занято' : 'Не удалось создать бронь');
 
-  // a booking entered by the owner is confirmed straight away
-  const {supabase} = await requireAdmin();
-  await supabase.from('bookings').update({status: 'confirmed'}).eq('id', result.booking.id);
+  // a booking entered by the owner or a worker is confirmed straight away
+  if (staff) {
+    const db = createServiceClient();
+    // the slot goes to the first free cleaner; a worker's booking must be their own, or they would not see it
+    if (result.booking.staffId !== staff.staff_id) {
+      const moved = await db.from('bookings').update({staff_id: staff.staff_id}).eq('id', result.booking.id);
+      if (moved.error) {
+        await db.from('bookings').delete().eq('id', result.booking.id);
+        fail(back, moved.error.code === '23P01' ? 'Это время у вас уже занято' : 'Не удалось создать бронь');
+      }
+    }
+    await db.from('bookings').update({status: 'confirmed'}).eq('id', result.booking.id);
+  } else {
+    const {supabase} = await requireAdmin();
+    await supabase.from('bookings').update({status: 'confirmed'}).eq('id', result.booking.id);
+  }
   if (bool(form, 'send_email') && result.booking.email) {
     await sendBookingEmails({...result.booking, status: 'confirmed'}, settings, 'confirmed', {customerOnly: true}).catch(() => undefined);
   }
   revalidatePath('/admin', 'layout');
+  if (staff) redirect(`/staff/bookings#booking-${result.booking.id}`);
   // straight to the new booking on the week board
   redirect(`/admin/bookings?week=${weekStart(date)}#booking-${result.booking.id}`);
 }

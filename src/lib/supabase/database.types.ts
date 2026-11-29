@@ -233,6 +233,24 @@ export type Database = {
       >;
       admins: TableDef<{user_id: string; email: string | null; created_at: string}, 'email' | 'created_at'>;
       rate_limits: TableDef<{key: string; bucket: string; count: number}, 'count'>;
+      staff_accounts: TableDef<
+        {
+          user_id: string;
+          login: string;
+          name: string;
+          staff_id: number | null;
+          can_view_bookings: boolean;
+          can_create_bookings: boolean;
+          can_set_status: boolean;
+          is_active: boolean;
+          created_at: string;
+        },
+        'staff_id' | 'can_view_bookings' | 'can_create_bookings' | 'can_set_status' | 'is_active' | 'created_at'
+      >;
+      work_shifts: TableDef<
+        {id: string; user_id: string; started_at: string; ended_at: string | null; paid_at: string | null; created_at: string},
+        'id' | 'started_at' | 'ended_at' | 'paid_at' | 'created_at'
+      >;
     };
     Views: {[_ in never]: never};
     Functions: {

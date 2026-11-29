@@ -192,7 +192,22 @@ const CARD_EDGE: Record<string, string> = {
   cancelled: 'border-l-[var(--danger)]'
 };
 
-export function BookingCard({b, tz, back, now, showDate = false}: {b: BoardBooking; tz: string; back: string; now: number; showDate?: boolean}) {
+export function BookingCard({
+  b,
+  tz,
+  back,
+  now,
+  showDate = false,
+  actions
+}: {
+  b: BoardBooking;
+  tz: string;
+  back: string;
+  now: number;
+  showDate?: boolean;
+  /** replaces the owner's status buttons (the worker area passes its own); null = no buttons at all */
+  actions?: ReactNode;
+}) {
   const t = bookingTimes(b, tz);
   const digits = b.phone.replace(/\D/g, '');
   const place = `${b.address}, ${b.postal_code} ${b.city}`;
@@ -281,9 +296,9 @@ export function BookingCard({b, tz, back, now, showDate = false}: {b: BoardBooki
         </div>
       </div>
 
-      <div className="mt-4 border-t border-hairline pt-3">
-        <StatusActions b={b} back={back} upcoming={upcoming} />
-      </div>
+      {actions !== null && (
+        <div className="mt-4 border-t border-hairline pt-3">{actions ?? <StatusActions b={b} back={back} upcoming={upcoming} />}</div>
+      )}
     </li>
   );
 }
