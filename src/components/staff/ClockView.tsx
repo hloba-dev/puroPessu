@@ -90,7 +90,7 @@ export function ClockView({summary, now, error}: {summary: HoursSummary; now: nu
         ) : (
           <p className="mt-2 text-muted">Пока пусто. После выплаты счётчик начинается с нуля.</p>
         )}
-        <p className="mt-3 text-sm text-muted">Ошиблись со временем? Скажите руководителю — он поправит смену.</p>
+        <p className="mt-3 text-sm text-muted">Ошиблись со временем? Скажите Nikita — он поправит смену.</p>
       </section>
     </div>
   );
