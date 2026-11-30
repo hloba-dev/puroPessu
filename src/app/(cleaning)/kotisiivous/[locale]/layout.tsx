@@ -1,0 +1,69 @@
+import type {Metadata, Viewport} from 'next';
+import {notFound} from 'next/navigation';
+import {NextIntlClientProvider, hasLocale, type AbstractIntlMessages} from 'next-intl';
+import {getMessages, getTranslations, setRequestLocale} from 'next-intl/server';
+import {routing} from '@/i18n/routing';
+import {CLEANING_URL} from '@/lib/cleaning/site';
+import {fontFamilies, fontVariables} from '@/app/fonts';
+import {CleaningFooter} from '@/components/cleaning/CleaningFooter';
+import {CleaningHeader} from '@/components/cleaning/CleaningHeader';
+import {CleaningStickyBar} from '@/components/cleaning/CleaningStickyBar';
+import {BackToTop} from '@/components/layout/BackToTop';
+import '@/app/globals.css';
+
+/**
+ * Root layout of the home cleaning site. It is served only on its own subdomain:
+ * `src/proxy.ts` rewrites kotisiivous.puropesu.fi to these routes and keeps them off the main domain.
+ */
+
+export function generateStaticParams() {
+  return routing.locales.map((locale) => ({locale}));
+}
+
+export const viewport: Viewport = {
+  themeColor: '#faf7f2',
+  colorScheme: 'light'
+};
+
+export async function generateMetadata({params}: LayoutProps<'/kotisiivous/[locale]'>): Promise<Metadata> {
+  const {locale} = await params;
+  if (!hasLocale(routing.locales, locale)) return {};
+  const t = await getTranslations({locale, namespace: 'cleaning.meta'});
+  return {
+    metadataBase: new URL(CLEANING_URL),
+    title: t('title'),
+    description: t('description'),
+    applicationName: 'Puro',
+    formatDetection: {telephone: false}
+  };
+}
+
+export default async function CleaningLayout({children, params}: LayoutProps<'/kotisiivous/[locale]'>) {
+  const {locale} = await params;
+  if (!hasLocale(routing.locales, locale)) notFound();
+  setRequestLocale(locale);
+
+  const [messages, t] = await Promise.all([getMessages(), getTranslations('common')]);
+  // UI strings of the client components: the shared form pieces and the callback form
+  const cleaning = messages.cleaning as AbstractIntlMessages;
+  const clientMessages = {forms: messages.forms, cleaning: {form: cleaning.form}} as AbstractIntlMessages;
+
+  return (
+    <html lang={locale} className={fontVariables} style={fontFamilies} data-scroll-behavior="smooth" suppressHydrationWarning>
+      <body>
+        <NextIntlClientProvider messages={clientMessages}>
+          <a href="#content" className="skip-link">
+            {t('skip')}
+          </a>
+          <CleaningHeader locale={locale} />
+          <main id="content" tabIndex={-1} className="outline-none">
+            {children}
+          </main>
+          <CleaningFooter locale={locale} />
+          <CleaningStickyBar />
+          <BackToTop label={t('backToTop')} />
+        </NextIntlClientProvider>
+      </body>
+    </html>
+  );
+}

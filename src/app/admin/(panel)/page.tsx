@@ -15,10 +15,10 @@ export default async function AdminDashboard() {
   const dayEnd = zonedToUtc(addDays(today, 1), 0, settings.timezone).toISOString();
   const weekEnd = zonedToUtc(addDays(today, 7), 0, settings.timezone).toISOString();
 
-  const count = (table: 'quote_requests' | 'contact_messages' | 'data_deletion_requests') =>
+  const count = (table: 'quote_requests' | 'contact_messages' | 'data_deletion_requests' | 'cleaning_requests') =>
     supabase.from(table).select('id', {count: 'exact', head: true}).eq('status', 'new');
 
-  const [week, pending, quotes, messages, deletions, giftCards] = await Promise.all([
+  const [week, pending, quotes, messages, deletions, cleaning, giftCards] = await Promise.all([
     supabase
       .from('bookings')
       .select('id, ref_code, name, phone, city, starts_at, status, total_cents')
@@ -30,6 +30,7 @@ export default async function AdminDashboard() {
     count('quote_requests'),
     count('contact_messages'),
     count('data_deletion_requests'),
+    count('cleaning_requests'),
     supabase.from('gift_cards').select('id', {count: 'exact', head: true}).eq('status', 'requested')
   ]);
 
@@ -39,6 +40,7 @@ export default async function AdminDashboard() {
     {label: 'Брони сегодня', value: todays.length, href: `/admin/bookings#day-${today}`},
     {label: 'Брони на 7 дней', value: upcoming.length, href: '/admin/bookings?view=list'},
     {label: 'Ждут подтверждения', value: pending.count ?? 0, href: '/admin/bookings?view=list&status=pending'},
+    {label: 'Новые заявки на уборку', value: cleaning.count ?? 0, href: '/admin/cleaning'},
     {label: 'Новые B2B-запросы', value: quotes.count ?? 0, href: '/admin/quotes'},
     {label: 'Новые сообщения', value: messages.count ?? 0, href: '/admin/messages'},
     {label: 'Заявки на сертификаты', value: giftCards.count ?? 0, href: '/admin/gift-cards'},

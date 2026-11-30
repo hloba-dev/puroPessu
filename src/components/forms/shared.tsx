@@ -52,10 +52,12 @@ interface FooterProps {
   /** shown instead of the label while pending (e.g. upload progress) */
   pendingLabel?: string;
   disabled?: boolean;
+  /** absolute URL of the privacy policy, for a form shown outside the main site (the cleaning subdomain) */
+  privacyUrl?: string;
 }
 
 /** Consent checkbox, honeypot, error message and the submit button. */
-export function FormFooter({form, privacy, privacyError, submitLabel, pendingLabel, disabled}: FooterProps) {
+export function FormFooter({form, privacy, privacyError, submitLabel, pendingLabel, disabled, privacyUrl}: FooterProps) {
   const t = useTranslations('forms');
   const id = useId();
   const errorKey = form.error === 'rate_limited' ? 'rateLimited' : 'failed';
@@ -72,11 +74,16 @@ export function FormFooter({form, privacy, privacyError, submitLabel, pendingLab
         />
         <span>
           {t.rich('privacy', {
-            link: (chunks) => (
-              <Link href="/tietosuoja" className="link py-2" target="_blank">
-                {chunks}
-              </Link>
-            )
+            link: (chunks) =>
+              privacyUrl ? (
+                <a href={privacyUrl} className="link py-2" target="_blank" rel="noopener">
+                  {chunks}
+                </a>
+              ) : (
+                <Link href="/tietosuoja" className="link py-2" target="_blank">
+                  {chunks}
+                </Link>
+              )
           })}
         </span>
       </label>

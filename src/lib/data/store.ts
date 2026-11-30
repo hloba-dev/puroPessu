@@ -103,6 +103,23 @@ export interface QuoteRequestInput {
   locale: Locale;
 }
 
+/** Callback request from the home cleaning site. */
+export interface CleaningRequestInput {
+  name: string;
+  phone: string;
+  email?: string;
+  cleaningType: 'regular' | 'deep' | 'move_out' | 'other';
+  areaM2: number;
+  rooms: string;
+  street: string;
+  postalCode: string;
+  city: string;
+  /** YYYY-MM-DD */
+  preferredDate?: string;
+  notes?: string;
+  locale: Locale;
+}
+
 export interface GiftCardRequestInput {
   amountCents?: number;
   serviceId?: number;
@@ -138,6 +155,7 @@ export interface Store {
   insertQuoteRequest(input: QuoteRequestInput): Promise<boolean>;
   insertGiftCardRequest(input: GiftCardRequestInput): Promise<boolean>;
   insertDeletionRequest(input: {email: string; phone?: string; details?: string; locale: Locale}): Promise<boolean>;
+  insertCleaningRequest(input: CleaningRequestInput): Promise<boolean>;
   /** Signed upload URLs for B2B request photos (private bucket); empty in demo mode. */
   createQuoteUploads(uploadId: string, files: {name: string; type: string}[]): Promise<UploadTarget[]>;
 }

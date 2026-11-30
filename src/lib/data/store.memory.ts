@@ -125,6 +125,7 @@ export const memoryStore: Store = {
   insertQuoteRequest: logOnly('quote request'),
   insertGiftCardRequest: logOnly('gift card request'),
   insertDeletionRequest: logOnly('data deletion request'),
+  insertCleaningRequest: logOnly('cleaning request'),
 
   async createQuoteUploads() {
     return [];

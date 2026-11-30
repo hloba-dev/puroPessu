@@ -322,7 +322,9 @@
       "email": "Please check the email address.",
       "yTunnus": "Business ID in the format 1234567-8.",
       "privacy": "Please accept the privacy policy to continue.",
-      "tooLong": "The text is too long."
+      "tooLong": "The text is too long.",
+      "area": "Enter the floor area in square metres (10–1000).",
+      "date": "Choose a date that is not in the past."
     },
     "privacy": "I have read the <link>privacy policy</link> and agree to the processing of my data.",
     "website": "Website (leave blank)",
@@ -750,5 +752,154 @@
     "tableSaving": "Saving",
     "tableSingle": "+ single mattress",
     "tableDouble": "+ double mattress"
+  },
+  "cleaning": {
+    "meta": {
+      "title": "Home Cleaning in Helsinki, Espoo and Vantaa | Puro",
+      "description": "Home cleaning in the Helsinki capital region: regular, deep and move-out cleaning. Leave a callback request with your home details and address, and we will call you with a price."
+    },
+    "brand": "Home cleaning",
+    "cta": "Request a call",
+    "call": "Call",
+    "hero": {
+      "badge": "Helsinki · Espoo · Vantaa",
+      "title": "Home cleaning in the capital region",
+      "intro": "Tell us the size of your home and the address. We call you back, give you a price and agree on a time that suits you.",
+      "points": [
+        "We bring our own equipment and professional products",
+        "The products are safe for children and pets",
+        "The price is agreed by phone before the cleaning"
+      ],
+      "imageAlt": "Puro cleaners vacuuming a rug, mopping the floor and tidying shelves in a living room"
+    },
+    "types": {
+      "eyebrow": "Services",
+      "title": "Which cleaning do you need?",
+      "lead": "Pick the closest option in the form. If you are not sure, choose \"Other\" and describe the situation in your own words.",
+      "items": [
+        {
+          "title": "Regular cleaning",
+          "text": "A recurring or one-off clean that keeps your home tidy day to day.",
+          "bullets": [
+            "Vacuuming and floor washing",
+            "Dusting",
+            "Kitchen worktops and surfaces",
+            "Bathroom and toilet"
+          ]
+        },
+        {
+          "title": "Deep cleaning",
+          "text": "A thorough clean that also covers the places that are rarely reached.",
+          "bullets": [
+            "Everything in a regular clean",
+            "Cabinet doors and skirting boards",
+            "Outside of household appliances",
+            "Thorough bathroom wash"
+          ]
+        },
+        {
+          "title": "Move-out cleaning",
+          "text": "Cleaning of an empty home before handing over the keys or moving into a new one.",
+          "bullets": [
+            "Inside of cabinets and drawers",
+            "Kitchen and appliances",
+            "Bathroom and toilet",
+            "Floors and skirting boards"
+          ]
+        }
+      ],
+      "note": "The exact scope is agreed by phone to suit your home."
+    },
+    "steps": {
+      "title": "How it works",
+      "items": [
+        {
+          "title": "Leave a request",
+          "text": "Fill in the form: floor area, number of rooms and the address. It takes a couple of minutes."
+        },
+        {
+          "title": "We call you",
+          "text": "We go through your wishes, give you a price and agree on a day and time."
+        },
+        {
+          "title": "We clean your home",
+          "text": "We arrive at the agreed time with our own equipment and products."
+        }
+      ]
+    },
+    "form": {
+      "title": "Request a call back",
+      "lead": "Fill in the details and we will call you. We call every day between {from} and {to}.",
+      "contactLegend": "Contact details",
+      "homeLegend": "About the home",
+      "addressLegend": "Address",
+      "name": "Name",
+      "phone": "Phone number",
+      "email": "Email",
+      "cleaningType": "Type of cleaning",
+      "types": {
+        "regular": "Regular cleaning",
+        "deep": "Deep cleaning",
+        "move_out": "Move-out cleaning",
+        "other": "Other"
+      },
+      "area": "Floor area, m²",
+      "areaPlaceholder": "e.g. 56",
+      "rooms": "Number of rooms",
+      "roomsOption": "{count, plural, one {# room} other {# rooms}}",
+      "roomsMore": "5 rooms or more",
+      "preferredDate": "Preferred date",
+      "postalCode": "Postal code",
+      "city": "City",
+      "cityHint": "Filled in from the postal code. You can correct it.",
+      "cityUnknown": "We did not recognise this postal code. Please type the city yourself.",
+      "street": "Street address",
+      "streetPlaceholder": "Esimerkkikatu 1 A 2",
+      "notes": "Additional information",
+      "notesPlaceholder": "Pets, windows, balcony, special wishes…",
+      "submit": "Request a call",
+      "success": "Thank you! We have received your request and will call you soon."
+    },
+    "faq": {
+      "title": "Frequently asked questions",
+      "items": [
+        {
+          "q": "How much does home cleaning cost?",
+          "a": "The price depends on the size of the home, the type of cleaning and the condition of the home. Leave a callback request and we will give you the price by phone before we agree on a time."
+        },
+        {
+          "q": "Which areas do you cover?",
+          "a": "We clean in Helsinki, Espoo, Vantaa and the rest of the capital region. If you are not sure whether your address is covered, leave a request and we will check."
+        },
+        {
+          "q": "Do you bring your own equipment and products?",
+          "a": "Yes. We bring the cleaning equipment and professional products that are safe for children and pets."
+        },
+        {
+          "q": "Do I need to be at home during the cleaning?",
+          "a": "We agree on access by phone. You can be at home or arrange a key handover with us."
+        },
+        {
+          "q": "Can I order sofa or mattress cleaning at the same time?",
+          "a": "Yes. Puro also cleans sofas, armchairs and mattresses at your home. Mention it in the additional information of the form or see the services at puropesu.fi."
+        }
+      ]
+    },
+    "footer": {
+      "tagline": "Home cleaning in Helsinki, Espoo, Vantaa and the rest of the capital region. Professional products that are safe for children and pets.",
+      "mainSiteTitle": "Sofa and mattress cleaning",
+      "mainSiteText": "Puro also cleans sofas, armchairs and mattresses at your home.",
+      "mainSiteLink": "Go to puropesu.fi"
+    },
+    "sticky": {
+      "cta": "Request a call",
+      "ctaSmall": "We call you back",
+      "waText": "Hi! I would like to ask about home cleaning."
+    },
+    "notFound": {
+      "title": "Page not found",
+      "text": "This page does not exist. The cleaning details and the callback form are on the home page.",
+      "home": "Back to home"
+    }
   }
 }

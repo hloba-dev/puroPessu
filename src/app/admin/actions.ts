@@ -522,7 +522,7 @@ export async function deleteGalleryItem(form: FormData) {
 
 // ---------- inbound requests ----------
 
-const REQUEST_TABLES = ['quote_requests', 'contact_messages', 'data_deletion_requests'] as const;
+const REQUEST_TABLES = ['quote_requests', 'contact_messages', 'data_deletion_requests', 'cleaning_requests'] as const;
 
 export async function setRequestStatus(form: FormData) {
   const {supabase} = await requireAdmin();

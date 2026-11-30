@@ -192,6 +192,26 @@ export type Database = {
         },
         'id' | 'phone' | 'locale' | 'status' | 'created_at'
       >;
+      cleaning_requests: TableDef<
+        {
+          id: string;
+          name: string;
+          phone: string;
+          email: string | null;
+          cleaning_type: 'regular' | 'deep' | 'move_out' | 'other';
+          area_m2: number;
+          rooms: string;
+          street: string;
+          postal_code: string;
+          city: string;
+          preferred_date: string | null;
+          notes: string | null;
+          locale: LocaleCode;
+          status: Database['public']['Enums']['request_status'];
+          created_at: string;
+        },
+        'id' | 'email' | 'preferred_date' | 'notes' | 'locale' | 'status' | 'created_at'
+      >;
       data_deletion_requests: TableDef<
         {
           id: string;

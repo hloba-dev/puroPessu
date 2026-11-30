@@ -322,7 +322,9 @@
       "email": "Tarkista sähköpostiosoite.",
       "yTunnus": "Y-tunnus muodossa 1234567-8.",
       "privacy": "Hyväksy tietosuojaseloste jatkaaksesi.",
-      "tooLong": "Teksti on liian pitkä."
+      "tooLong": "Teksti on liian pitkä.",
+      "area": "Anna pinta-ala neliömetreinä (10–1000).",
+      "date": "Valitse päivä, joka ei ole menneisyydessä."
     },
     "privacy": "Olen lukenut <link>tietosuojaselosteen</link> ja hyväksyn tietojeni käsittelyn.",
     "website": "Verkkosivu (jätä tyhjäksi)",
@@ -750,5 +752,154 @@
     "tableSaving": "Säästö",
     "tableSingle": "+ yhden hengen patja",
     "tableDouble": "+ parisängyn patja"
+  },
+  "cleaning": {
+    "meta": {
+      "title": "Kotisiivous Helsingissä, Espoossa ja Vantaalla | Puro",
+      "description": "Kotisiivous pääkaupunkiseudulla: ylläpitosiivous, suursiivous ja muuttosiivous. Jätä soittopyyntö ja kerro asunnon koko ja osoite — soitamme ja kerromme hinnan."
+    },
+    "brand": "Kotisiivous",
+    "cta": "Pyydä soittoa",
+    "call": "Soita",
+    "hero": {
+      "badge": "Helsinki · Espoo · Vantaa",
+      "title": "Kotisiivous Helsingissä, Espoossa ja Vantaalla",
+      "intro": "Kerro asunnon koko ja osoite. Soitamme takaisin, kerromme hinnan ja sovimme sinulle sopivan ajan.",
+      "points": [
+        "Omat välineet ja ammattipesuaineet mukana",
+        "Pesuaineet ovat turvallisia lapsille ja lemmikeille",
+        "Hinta sovitaan puhelimessa ennen siivousta"
+      ],
+      "imageAlt": "Puron siivoojat imuroivat mattoa, pesevät lattiaa ja järjestävät hyllyä olohuoneessa"
+    },
+    "types": {
+      "eyebrow": "Palvelut",
+      "title": "Minkä siivouksen tarvitset?",
+      "lead": "Valitse lomakkeessa sopivin vaihtoehto. Jos et ole varma, valitse \"Muu\" ja kerro tilanteesta omin sanoin.",
+      "items": [
+        {
+          "title": "Ylläpitosiivous",
+          "text": "Säännöllinen tai kertaluonteinen siivous, joka pitää kodin siistinä arjessa.",
+          "bullets": [
+            "Imurointi ja lattioiden pesu",
+            "Pölyjen pyyhintä",
+            "Keittiön tasot ja pinnat",
+            "Kylpyhuone ja WC"
+          ]
+        },
+        {
+          "title": "Suursiivous",
+          "text": "Perusteellinen siivous, jossa käydään läpi myös harvemmin siivottavat kohdat.",
+          "bullets": [
+            "Kaikki ylläpitosiivouksen työt",
+            "Kaappien ovet ja listat",
+            "Kodinkoneiden ulkopinnat",
+            "Kylpyhuoneen perusteellinen pesu"
+          ]
+        },
+        {
+          "title": "Muuttosiivous",
+          "text": "Tyhjän asunnon siivous ennen avainten luovutusta tai uuteen kotiin muuttoa.",
+          "bullets": [
+            "Kaapit ja laatikot sisältä",
+            "Keittiö ja kodinkoneet",
+            "Kylpyhuone ja WC",
+            "Lattiat ja listat"
+          ]
+        }
+      ],
+      "note": "Siivouksen tarkka sisältö sovitaan puhelimessa asuntosi mukaan."
+    },
+    "steps": {
+      "title": "Näin se toimii",
+      "items": [
+        {
+          "title": "Jätä soittopyyntö",
+          "text": "Täytä lomake: asunnon koko, huoneiden määrä ja osoite. Siihen menee pari minuuttia."
+        },
+        {
+          "title": "Soitamme sinulle",
+          "text": "Käymme läpi toiveesi, kerromme hinnan ja sovimme päivän ja kellonajan."
+        },
+        {
+          "title": "Siivoamme kotisi",
+          "text": "Tulemme sovittuna aikana omien välineiden ja pesuaineiden kanssa."
+        }
+      ]
+    },
+    "form": {
+      "title": "Pyydä soittoa",
+      "lead": "Täytä tiedot, niin soitamme sinulle. Soitamme joka päivä klo {from}–{to}.",
+      "contactLegend": "Yhteystiedot",
+      "homeLegend": "Asunnon tiedot",
+      "addressLegend": "Osoite",
+      "name": "Nimi",
+      "phone": "Puhelinnumero",
+      "email": "Sähköposti",
+      "cleaningType": "Siivouksen tyyppi",
+      "types": {
+        "regular": "Ylläpitosiivous",
+        "deep": "Suursiivous",
+        "move_out": "Muuttosiivous",
+        "other": "Muu"
+      },
+      "area": "Pinta-ala, m²",
+      "areaPlaceholder": "esim. 56",
+      "rooms": "Huoneiden määrä",
+      "roomsOption": "{count, plural, one {# huone} other {# huonetta}}",
+      "roomsMore": "5 huonetta tai enemmän",
+      "preferredDate": "Toivottu päivä",
+      "postalCode": "Postinumero",
+      "city": "Postitoimipaikka",
+      "cityHint": "Täytetään postinumeron mukaan. Voit korjata sen.",
+      "cityUnknown": "Emme tunnistaneet postinumeroa. Kirjoita postitoimipaikka itse.",
+      "street": "Katuosoite",
+      "streetPlaceholder": "Esimerkkikatu 1 A 2",
+      "notes": "Lisätiedot",
+      "notesPlaceholder": "Lemmikit, ikkunat, parveke, erityistoiveet…",
+      "submit": "Pyydä soittoa",
+      "success": "Kiitos! Saimme soittopyyntösi ja soitamme sinulle pian."
+    },
+    "faq": {
+      "title": "Usein kysyttyä",
+      "items": [
+        {
+          "q": "Paljonko kotisiivous maksaa?",
+          "a": "Hinta riippuu asunnon koosta, siivouksen tyypistä ja asunnon kunnosta. Jätä soittopyyntö, niin kerromme hinnan puhelimessa ennen kuin sovimme ajan."
+        },
+        {
+          "q": "Millä alueella siivoatte?",
+          "a": "Siivoamme Helsingissä, Espoossa, Vantaalla ja muualla pääkaupunkiseudulla. Jos et ole varma, kuuluuko osoitteesi alueeseen, jätä soittopyyntö ja tarkistamme asian."
+        },
+        {
+          "q": "Tuotteko omat välineet ja pesuaineet?",
+          "a": "Kyllä. Tuomme mukanamme siivousvälineet ja ammattipesuaineet, jotka ovat turvallisia lapsille ja lemmikeille."
+        },
+        {
+          "q": "Pitääkö minun olla kotona siivouksen aikana?",
+          "a": "Sovimme sisäänpääsystä puhelimessa. Voit olla kotona tai sopia kanssamme avaimen luovutuksesta."
+        },
+        {
+          "q": "Voinko tilata samalla sohvan tai patjan pesun?",
+          "a": "Kyllä. Puro pesee myös sohvat, nojatuolit ja patjat kotonasi. Mainitse toive lomakkeen lisätiedoissa tai katso palvelut osoitteessa puropesu.fi."
+        }
+      ]
+    },
+    "footer": {
+      "tagline": "Kotisiivous Helsingissä, Espoossa, Vantaalla ja muualla pääkaupunkiseudulla. Ammattipesuaineet, jotka ovat turvallisia lapsille ja lemmikeille.",
+      "mainSiteTitle": "Sohvan ja patjan pesu",
+      "mainSiteText": "Puro pesee myös sohvat, nojatuolit ja patjat kotonasi.",
+      "mainSiteLink": "Siirry sivulle puropesu.fi"
+    },
+    "sticky": {
+      "cta": "Pyydä soittoa",
+      "ctaSmall": "Soitamme takaisin",
+      "waText": "Hei! Haluaisin kysyä kotisiivouksesta."
+    },
+    "notFound": {
+      "title": "Sivua ei löytynyt",
+      "text": "Etsimääsi sivua ei ole. Kotisiivouksen tiedot ja soittopyyntö löytyvät etusivulta.",
+      "home": "Etusivulle"
+    }
   }
 }

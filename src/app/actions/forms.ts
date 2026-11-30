@@ -3,6 +3,7 @@
 import {randomUUID} from 'node:crypto';
 import {after} from 'next/server';
 import {normalizePhone} from '@/lib/booking/schema';
+import {cleaningRequest} from '@/lib/cleaning/schema';
 import {getActiveCatalog, getSettings} from '@/lib/data/public';
 import {getStore} from '@/lib/data/store';
 import {emailLayout, emailRow, esc, ownerEmail, sendMail} from '@/lib/email/send';
@@ -24,7 +25,7 @@ async function gate(action: string, max = 5) {
 }
 
 /** Owner notification (in Russian) by e-mail. Never blocks the response. */
-function notifyOwner(title: string, rows: [string, string | undefined][], replyTo?: string) {
+function notifyOwner(title: string, rows: [string, string | undefined][], replyTo?: string, adminPath = '/admin') {
   after(async () => {
     const filled = rows.filter((row): row is [string, string] => Boolean(row[1]));
     const to = ownerEmail((await getSettings()).email);
@@ -38,7 +39,7 @@ function notifyOwner(title: string, rows: [string, string | undefined][], replyT
         body: `<table role="presentation" cellpadding="0" cellspacing="0" style="font-size:15px">${filled
           .map(([label, value]) => emailRow(esc(label), esc(value).replace(/\n/g, '<br>')))
           .join('')}</table>`,
-        footer: 'Заявка также сохранена в админке: /admin'
+        footer: `Заявка также сохранена в админке: ${adminPath}`
       })
     }).catch((error) => console.error('[forms] notify failed', error));
   });
@@ -168,5 +169,50 @@ export async function sendDeletionAction(input: unknown): Promise<FormResult> {
   const ok = await getStore().insertDeletionRequest({email, phone: phoneOrUndefined(phone), details: details || undefined, locale});
   if (!ok) return {ok: false, error: 'failed'};
   notifyOwner('Запрос на удаление данных (GDPR)', [['E-mail', email], ['Телефон', phone], ['Детали', details], ['Язык', locale]], email);
+  return {ok: true};
+}
+
+const CLEANING_TYPE_RU = {regular: 'Поддерживающая уборка', deep: 'Генеральная уборка', move_out: 'Уборка при переезде', other: 'Другое'} as const;
+
+/** Callback request from the home cleaning site (kotisiivous.puropesu.fi): home details and address. */
+export async function sendCleaningAction(input: unknown): Promise<FormResult> {
+  const parsed = cleaningRequest.safeParse(input);
+  if (!parsed.success) return {ok: false, error: 'invalid'};
+  const blocked = await gate('cleaning');
+  if (blocked) return blocked;
+
+  const data = parsed.data;
+  const ok = await getStore().insertCleaningRequest({
+    name: data.name,
+    phone: data.phone,
+    email: data.email || undefined,
+    cleaningType: data.cleaningType,
+    areaM2: Number(data.area),
+    rooms: data.rooms,
+    street: data.street,
+    postalCode: data.postalCode,
+    city: data.city,
+    preferredDate: data.preferredDate || undefined,
+    notes: data.notes || undefined,
+    locale: data.locale
+  });
+  if (!ok) return {ok: false, error: 'failed'};
+  notifyOwner(
+    `Уборка: перезвонить — ${data.name}, ${data.phone}`,
+    [
+      ['Имя', data.name],
+      ['Телефон', data.phone],
+      ['E-mail', data.email],
+      ['Тип уборки', CLEANING_TYPE_RU[data.cleaningType]],
+      ['Площадь', `${Number(data.area)} м²`],
+      ['Комнат', data.rooms],
+      ['Адрес', `${data.street}, ${data.postalCode} ${data.city}`],
+      ['Желаемая дата', data.preferredDate],
+      ['Комментарий', data.notes],
+      ['Язык', data.locale]
+    ],
+    data.email || undefined,
+    '/admin/cleaning'
+  );
   return {ok: true};
 }

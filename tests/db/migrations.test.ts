@@ -72,6 +72,37 @@ beforeAll(async () => {
   await db.exec('set search_path = public, extensions');
 });
 
+describe('cleaning requests', () => {
+  const insert = (extra: Record<string, unknown> = {}) => {
+    const row = {name: 'Testi', phone: '+358401234567', cleaning_type: 'regular', area_m2: 56, rooms: '2', street: 'Testikatu 1', postal_code: '00100', city: 'Helsinki', ...extra};
+    const keys = Object.keys(row);
+    const values = keys.map((_, i) => `$${i + 1}`).join(', ');
+    return db.query(`insert into cleaning_requests (${keys.join(', ')}) values (${values}) returning status`, Object.values(row));
+  };
+
+  it('stores a callback request as new and rejects malformed rows', async () => {
+    const {rows} = await insert();
+    expect(rows[0]).toEqual({status: 'new'});
+    await expect(insert({postal_code: '0010'})).rejects.toThrow(/check/);
+    await expect(insert({cleaning_type: 'windows'})).rejects.toThrow(/check/);
+    await expect(insert({area_m2: 0})).rejects.toThrow(/check/);
+  });
+
+  it('is closed to visitors and to signed-in users who are not admins', async () => {
+    const as = async (role: string) => {
+      await db.exec(`set role ${role}`);
+      try {
+        return (await db.query('select 1 from cleaning_requests')).rows.length;
+      } finally {
+        await db.exec('reset role');
+      }
+    };
+    await expect(as('anon')).rejects.toThrow(/permission denied/);
+    expect(await as('authenticated')).toBe(0);
+    expect(await as('service_role')).toBe(1);
+  });
+});
+
 describe('seed', () => {
   it('loads the catalog with the prices of the price sheet', async () => {
     const {rows} = await db.query<{slug: string; price_cents: number; duration_min: number; is_active: boolean}>(

@@ -111,7 +111,7 @@ async function loadBooking(token: string): Promise<BookingRecord | null> {
 }
 
 const insert =
-  <T>(table: 'contact_messages' | 'quote_requests' | 'gift_cards' | 'data_deletion_requests', map: (input: T) => object) =>
+  <T>(table: 'contact_messages' | 'quote_requests' | 'gift_cards' | 'data_deletion_requests' | 'cleaning_requests', map: (input: T) => object) =>
   async (input: T) => {
     const {error} = await createServiceClient()
       .from(table)
@@ -283,6 +283,21 @@ export const supabaseStore: Store = {
     email: i.email,
     phone: i.phone ?? null,
     details: i.details ?? null,
+    locale: i.locale
+  })),
+
+  insertCleaningRequest: insert('cleaning_requests', (i: Parameters<Store['insertCleaningRequest']>[0]) => ({
+    name: i.name,
+    phone: i.phone,
+    email: i.email ?? null,
+    cleaning_type: i.cleaningType,
+    area_m2: i.areaM2,
+    rooms: i.rooms,
+    street: i.street,
+    postal_code: i.postalCode,
+    city: i.city,
+    preferred_date: i.preferredDate ?? null,
+    notes: i.notes ?? null,
     locale: i.locale
   })),
 
