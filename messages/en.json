@@ -756,13 +756,13 @@
   "cleaning": {
     "meta": {
       "title": "Home Cleaning in Helsinki, Espoo and Vantaa | Puro",
-      "description": "Home cleaning in the Helsinki capital region: regular, deep and move-out cleaning. Leave a callback request with your home details and address, and we will call you with a price."
+      "description": "Home cleaning in Helsinki, Espoo, Vantaa, Kerava, Tuusula and Järvenpää. Leave a callback request with your home details and address, and we will call you with a price."
     },
     "brand": "Home cleaning",
     "cta": "Request a call",
     "call": "Call",
     "hero": {
-      "badge": "Helsinki · Espoo · Vantaa",
+      "badge": "Helsinki · Espoo · Vantaa · Kerava · Tuusula · Järvenpää",
       "title": "Home cleaning in the capital region",
       "intro": "Tell us the size of your home and the address. We call you back, give you a price and agree on a time that suits you.",
       "points": [
@@ -869,7 +869,7 @@
         },
         {
           "q": "Which areas do you cover?",
-          "a": "We clean in Helsinki, Espoo, Vantaa and the rest of the capital region. If you are not sure whether your address is covered, leave a request and we will check."
+          "a": "We clean in Helsinki, Espoo and Vantaa, and also in Kerava, Tuusula and Järvenpää. If you are not sure whether your address is covered, leave a request and we will check."
         },
         {
           "q": "Do you bring your own equipment and products?",
@@ -886,7 +886,7 @@
       ]
     },
     "footer": {
-      "tagline": "Home cleaning in Helsinki, Espoo, Vantaa and the rest of the capital region. Professional products that are safe for children and pets.",
+      "tagline": "Home cleaning in Helsinki, Espoo, Vantaa, Kerava, Tuusula and Järvenpää. Professional products that are safe for children and pets.",
       "mainSiteTitle": "Sofa and mattress cleaning",
       "mainSiteText": "Puro also cleans sofas, armchairs and mattresses at your home.",
       "mainSiteLink": "Go to puropesu.fi"
@@ -900,6 +900,23 @@
       "title": "Page not found",
       "text": "This page does not exist. The cleaning details and the callback form are on the home page.",
       "home": "Back to home"
+    },
+    "areas": {
+      "title": "Where do we clean?",
+      "lead": "We work in the capital region and in Kerava, Tuusula and Järvenpää. If your town is not on the list, leave a request and we will check.",
+      "items": [
+        "Helsinki",
+        "Espoo",
+        "Vantaa",
+        "Kerava",
+        "Tuusula",
+        "Järvenpää"
+      ]
+    },
+    "offer": {
+      "pct": "−{pct} %",
+      "title": "Off your first cleaning",
+      "note": "Included when we give you the price by phone"
     }
   }
 }

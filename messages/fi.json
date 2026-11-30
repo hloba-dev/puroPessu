@@ -756,13 +756,13 @@
   "cleaning": {
     "meta": {
       "title": "Kotisiivous Helsingissä, Espoossa ja Vantaalla | Puro",
-      "description": "Kotisiivous pääkaupunkiseudulla: ylläpitosiivous, suursiivous ja muuttosiivous. Jätä soittopyyntö ja kerro asunnon koko ja osoite — soitamme ja kerromme hinnan."
+      "description": "Kotisiivous pääkaupunkiseudulla ja Keski-Uudellamaalla: Helsinki, Espoo, Vantaa, Kerava, Tuusula ja Järvenpää. Jätä soittopyyntö ja kerro asunnon koko ja osoite — soitamme ja kerromme hinnan."
     },
     "brand": "Kotisiivous",
     "cta": "Pyydä soittoa",
     "call": "Soita",
     "hero": {
-      "badge": "Helsinki · Espoo · Vantaa",
+      "badge": "Helsinki · Espoo · Vantaa · Kerava · Tuusula · Järvenpää",
       "title": "Kotisiivous Helsingissä, Espoossa ja Vantaalla",
       "intro": "Kerro asunnon koko ja osoite. Soitamme takaisin, kerromme hinnan ja sovimme sinulle sopivan ajan.",
       "points": [
@@ -869,7 +869,7 @@
         },
         {
           "q": "Millä alueella siivoatte?",
-          "a": "Siivoamme Helsingissä, Espoossa, Vantaalla ja muualla pääkaupunkiseudulla. Jos et ole varma, kuuluuko osoitteesi alueeseen, jätä soittopyyntö ja tarkistamme asian."
+          "a": "Siivoamme Helsingissä, Espoossa ja Vantaalla sekä Keravalla, Tuusulassa ja Järvenpäässä. Jos et ole varma, kuuluuko osoitteesi alueeseen, jätä soittopyyntö ja tarkistamme asian."
         },
         {
           "q": "Tuotteko omat välineet ja pesuaineet?",
@@ -886,7 +886,7 @@
       ]
     },
     "footer": {
-      "tagline": "Kotisiivous Helsingissä, Espoossa, Vantaalla ja muualla pääkaupunkiseudulla. Ammattipesuaineet, jotka ovat turvallisia lapsille ja lemmikeille.",
+      "tagline": "Kotisiivous Helsingissä, Espoossa, Vantaalla, Keravalla, Tuusulassa ja Järvenpäässä. Ammattipesuaineet, jotka ovat turvallisia lapsille ja lemmikeille.",
       "mainSiteTitle": "Sohvan ja patjan pesu",
       "mainSiteText": "Puro pesee myös sohvat, nojatuolit ja patjat kotonasi.",
       "mainSiteLink": "Siirry sivulle puropesu.fi"
@@ -900,6 +900,23 @@
       "title": "Sivua ei löytynyt",
       "text": "Etsimääsi sivua ei ole. Kotisiivouksen tiedot ja soittopyyntö löytyvät etusivulta.",
       "home": "Etusivulle"
+    },
+    "areas": {
+      "title": "Missä siivoamme?",
+      "lead": "Siivoamme pääkaupunkiseudulla ja Keski-Uudellamaalla. Jos kuntaasi ei ole listassa, jätä soittopyyntö, niin tarkistamme asian.",
+      "items": [
+        "Helsinki",
+        "Espoo",
+        "Vantaa",
+        "Kerava",
+        "Tuusula",
+        "Järvenpää"
+      ]
+    },
+    "offer": {
+      "pct": "−{pct} %",
+      "title": "Alennus ensimmäisestä siivouksesta",
+      "note": "Huomioimme alennuksen, kun kerromme hinnan puhelimessa"
     }
   }
 }
