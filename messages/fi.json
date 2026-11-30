@@ -759,7 +759,7 @@
       "description": "Asuntojen ja omakotitalojen siivous: Helsinki, Espoo, Vantaa, Kerava, Tuusula ja Järvenpää. Jätä soittopyyntö ja kerro kodin koko ja osoite — soitamme ja kerromme hinnan."
     },
     "brand": "Kotisiivous",
-    "cta": "Pyydä soittoa",
+    "cta": "Jätä soittopyyntö",
     "call": "Soita",
     "hero": {
       "badge": "Helsinki · Espoo · Vantaa · Kerava · Tuusula · Järvenpää",
@@ -828,7 +828,7 @@
       ]
     },
     "form": {
-      "title": "Pyydä soittoa",
+      "title": "Jätä soittopyyntö",
       "lead": "Täytä tiedot, niin soitamme sinulle. Soitamme joka päivä klo {from}–{to}.",
       "contactLegend": "Yhteystiedot",
       "homeLegend": "Asunnon tai talon tiedot",
@@ -857,7 +857,7 @@
       "streetPlaceholder": "Esimerkkikatu 1 A 2",
       "notes": "Lisätiedot",
       "notesPlaceholder": "Lemmikit, ikkunat, parveke, erityistoiveet…",
-      "submit": "Pyydä soittoa",
+      "submit": "Jätä soittopyyntö",
       "success": "Kiitos! Saimme soittopyyntösi ja soitamme sinulle pian."
     },
     "faq": {
@@ -892,7 +892,7 @@
       "mainSiteLink": "Siirry sivulle puropesu.fi"
     },
     "sticky": {
-      "cta": "Pyydä soittoa",
+      "cta": "Jätä soittopyyntö",
       "ctaSmall": "Soitamme takaisin",
       "waText": "Hei! Haluaisin kysyä kotisiivouksesta."
     },

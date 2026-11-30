@@ -34,7 +34,7 @@ test('a visitor leaves a callback request; the city follows the postal code and 
   await expect(page.locator('link[rel="canonical"]')).toHaveAttribute('href', 'https://kotisiivous.puropesu.fi');
 
   const form = page.locator('form');
-  await form.getByRole('button', {name: 'Pyydä soittoa'}).click();
+  await form.getByRole('button', {name: 'Jätä soittopyyntö'}).click();
   await expect(form.getByText('Täytä tämä kenttä.').first()).toBeVisible();
 
   await form.getByLabel('Nimi').fill('Testi Asiakas');
@@ -58,7 +58,7 @@ test('a visitor leaves a callback request; the city follows the postal code and 
 
   await form.getByLabel('Katuosoite').fill('Testikatu 1 A 2');
   await form.getByRole('checkbox').check();
-  await form.getByRole('button', {name: 'Pyydä soittoa'}).click();
+  await form.getByRole('button', {name: 'Jätä soittopyyntö'}).click();
   await expect(page.getByRole('status')).toContainText('Saimme soittopyyntösi');
   await context.close();
 });
