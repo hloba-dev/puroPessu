@@ -756,7 +756,7 @@
   "cleaning": {
     "meta": {
       "title": "Home Cleaning in Helsinki, Espoo and Vantaa | Puro",
-      "description": "Home cleaning in Helsinki, Espoo, Vantaa, Kerava, Tuusula and Järvenpää. Leave a callback request with your home details and address, and we will call you with a price."
+      "description": "Apartment and house cleaning in Helsinki, Espoo, Vantaa, Kerava, Tuusula and Järvenpää. Leave a callback request with your home details and address, and we will call you with a price."
     },
     "brand": "Home cleaning",
     "cta": "Request a call",
@@ -764,7 +764,7 @@
     "hero": {
       "badge": "Helsinki · Espoo · Vantaa · Kerava · Tuusula · Järvenpää",
       "title": "Home cleaning in the capital region",
-      "intro": "Tell us the size of your home and the address. We call you back, give you a price and agree on a time that suits you.",
+      "intro": "We clean apartments and houses. Tell us the size of your home and the address, and we call you back, give you a price and agree on a time that suits you.",
       "points": [
         "We bring our own equipment and professional products",
         "The products are safe for children and pets",
@@ -799,7 +799,7 @@
         },
         {
           "title": "Move-out cleaning",
-          "text": "Cleaning of an empty home before handing over the keys or moving into a new one.",
+          "text": "Cleaning of an empty apartment or house before handing over the keys or moving into a new one.",
           "bullets": [
             "Inside of cabinets and drawers",
             "Kitchen and appliances",
@@ -831,7 +831,7 @@
       "title": "Request a call back",
       "lead": "Fill in the details and we will call you. We call every day between {from} and {to}.",
       "contactLegend": "Contact details",
-      "homeLegend": "About the home",
+      "homeLegend": "About the apartment or house",
       "addressLegend": "Address",
       "name": "Name",
       "phone": "Phone number",
@@ -886,7 +886,7 @@
       ]
     },
     "footer": {
-      "tagline": "Home cleaning in Helsinki, Espoo, Vantaa, Kerava, Tuusula and Järvenpää. Professional products that are safe for children and pets.",
+      "tagline": "Apartment and house cleaning in Helsinki, Espoo, Vantaa, Kerava, Tuusula and Järvenpää. Professional products that are safe for children and pets.",
       "mainSiteTitle": "Sofa and mattress cleaning",
       "mainSiteText": "Puro also cleans sofas, armchairs and mattresses at your home.",
       "mainSiteLink": "Go to puropesu.fi"

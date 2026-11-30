@@ -756,7 +756,7 @@
   "cleaning": {
     "meta": {
       "title": "Kotisiivous Helsingissä, Espoossa ja Vantaalla | Puro",
-      "description": "Kotisiivous pääkaupunkiseudulla ja Keski-Uudellamaalla: Helsinki, Espoo, Vantaa, Kerava, Tuusula ja Järvenpää. Jätä soittopyyntö ja kerro asunnon koko ja osoite — soitamme ja kerromme hinnan."
+      "description": "Asuntojen ja omakotitalojen siivous: Helsinki, Espoo, Vantaa, Kerava, Tuusula ja Järvenpää. Jätä soittopyyntö ja kerro kodin koko ja osoite — soitamme ja kerromme hinnan."
     },
     "brand": "Kotisiivous",
     "cta": "Pyydä soittoa",
@@ -764,7 +764,7 @@
     "hero": {
       "badge": "Helsinki · Espoo · Vantaa · Kerava · Tuusula · Järvenpää",
       "title": "Kotisiivous Helsingissä, Espoossa ja Vantaalla",
-      "intro": "Kerro asunnon koko ja osoite. Soitamme takaisin, kerromme hinnan ja sovimme sinulle sopivan ajan.",
+      "intro": "Siivoamme asunnot ja omakotitalot. Kerro kodin koko ja osoite, niin soitamme takaisin, kerromme hinnan ja sovimme sinulle sopivan ajan.",
       "points": [
         "Omat välineet ja ammattipesuaineet mukana",
         "Pesuaineet ovat turvallisia lapsille ja lemmikeille",
@@ -799,7 +799,7 @@
         },
         {
           "title": "Muuttosiivous",
-          "text": "Tyhjän asunnon siivous ennen avainten luovutusta tai uuteen kotiin muuttoa.",
+          "text": "Tyhjän asunnon tai talon siivous ennen avainten luovutusta tai uuteen kotiin muuttoa.",
           "bullets": [
             "Kaapit ja laatikot sisältä",
             "Keittiö ja kodinkoneet",
@@ -808,14 +808,14 @@
           ]
         }
       ],
-      "note": "Siivouksen tarkka sisältö sovitaan puhelimessa asuntosi mukaan."
+      "note": "Siivouksen tarkka sisältö sovitaan puhelimessa kotisi mukaan."
     },
     "steps": {
       "title": "Näin se toimii",
       "items": [
         {
           "title": "Jätä soittopyyntö",
-          "text": "Täytä lomake: asunnon koko, huoneiden määrä ja osoite. Siihen menee pari minuuttia."
+          "text": "Täytä lomake: asunnon tai talon koko, huoneiden määrä ja osoite. Siihen menee pari minuuttia."
         },
         {
           "title": "Soitamme sinulle",
@@ -831,7 +831,7 @@
       "title": "Pyydä soittoa",
       "lead": "Täytä tiedot, niin soitamme sinulle. Soitamme joka päivä klo {from}–{to}.",
       "contactLegend": "Yhteystiedot",
-      "homeLegend": "Asunnon tiedot",
+      "homeLegend": "Asunnon tai talon tiedot",
       "addressLegend": "Osoite",
       "name": "Nimi",
       "phone": "Puhelinnumero",
@@ -865,7 +865,7 @@
       "items": [
         {
           "q": "Paljonko kotisiivous maksaa?",
-          "a": "Hinta riippuu asunnon koosta, siivouksen tyypistä ja asunnon kunnosta. Jätä soittopyyntö, niin kerromme hinnan puhelimessa ennen kuin sovimme ajan."
+          "a": "Hinta riippuu asunnon tai talon koosta, siivouksen tyypistä ja kodin kunnosta. Jätä soittopyyntö, niin kerromme hinnan puhelimessa ennen kuin sovimme ajan."
         },
         {
           "q": "Millä alueella siivoatte?",
@@ -886,7 +886,7 @@
       ]
     },
     "footer": {
-      "tagline": "Kotisiivous Helsingissä, Espoossa, Vantaalla, Keravalla, Tuusulassa ja Järvenpäässä. Ammattipesuaineet, jotka ovat turvallisia lapsille ja lemmikeille.",
+      "tagline": "Asuntojen ja omakotitalojen siivous Helsingissä, Espoossa, Vantaalla, Keravalla, Tuusulassa ja Järvenpäässä. Ammattipesuaineet, jotka ovat turvallisia lapsille ja lemmikeille.",
       "mainSiteTitle": "Sohvan ja patjan pesu",
       "mainSiteText": "Puro pesee myös sohvat, nojatuolit ja patjat kotonasi.",
       "mainSiteLink": "Siirry sivulle puropesu.fi"
