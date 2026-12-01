@@ -200,17 +200,17 @@ export type Database = {
           email: string | null;
           cleaning_type: 'regular' | 'deep' | 'move_out' | 'other';
           area_m2: number;
-          rooms: string;
-          street: string;
-          postal_code: string;
-          city: string;
+          rooms: string | null;
+          street: string | null;
+          postal_code: string | null;
+          city: string | null;
           preferred_date: string | null;
           notes: string | null;
           locale: LocaleCode;
           status: Database['public']['Enums']['request_status'];
           created_at: string;
         },
-        'id' | 'email' | 'preferred_date' | 'notes' | 'locale' | 'status' | 'created_at'
+        'id' | 'email' | 'rooms' | 'street' | 'postal_code' | 'city' | 'preferred_date' | 'notes' | 'locale' | 'status' | 'created_at'
       >;
       data_deletion_requests: TableDef<
         {

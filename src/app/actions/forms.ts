@@ -3,6 +3,7 @@
 import {randomUUID} from 'node:crypto';
 import {after} from 'next/server';
 import {normalizePhone} from '@/lib/booking/schema';
+import {estimateCleaning} from '@/lib/cleaning/pricing';
 import {cleaningRequest} from '@/lib/cleaning/schema';
 import {getActiveCatalog, getSettings} from '@/lib/data/public';
 import {getStore} from '@/lib/data/store';
@@ -174,7 +175,7 @@ export async function sendDeletionAction(input: unknown): Promise<FormResult> {
 
 const CLEANING_TYPE_RU = {regular: 'Поддерживающая уборка', deep: 'Генеральная уборка', move_out: 'Уборка при переезде', other: 'Другое'} as const;
 
-/** Callback request from the home cleaning site (kotisiivous.puropesu.fi): home details and address. */
+/** Callback request from the home cleaning site (kotisiivous.puropesu.fi): contact, type and size; the address is optional. */
 export async function sendCleaningAction(input: unknown): Promise<FormResult> {
   const parsed = cleaningRequest.safeParse(input);
   if (!parsed.success) return {ok: false, error: 'invalid'};
@@ -182,16 +183,18 @@ export async function sendCleaningAction(input: unknown): Promise<FormResult> {
   if (blocked) return blocked;
 
   const data = parsed.data;
+  const address = [data.street, [data.postalCode, data.city].filter(Boolean).join(' ')].filter(Boolean).join(', ');
+  const estimate = estimateCleaning(data.cleaningType, Number(data.area));
   const ok = await getStore().insertCleaningRequest({
     name: data.name,
     phone: data.phone,
     email: data.email || undefined,
     cleaningType: data.cleaningType,
     areaM2: Number(data.area),
-    rooms: data.rooms,
-    street: data.street,
-    postalCode: data.postalCode,
-    city: data.city,
+    rooms: data.rooms || undefined,
+    street: data.street || undefined,
+    postalCode: data.postalCode || undefined,
+    city: data.city || undefined,
     preferredDate: data.preferredDate || undefined,
     notes: data.notes || undefined,
     locale: data.locale
@@ -205,8 +208,10 @@ export async function sendCleaningAction(input: unknown): Promise<FormResult> {
       ['E-mail', data.email],
       ['Тип уборки', CLEANING_TYPE_RU[data.cleaningType]],
       ['Площадь', `${Number(data.area)} м²`],
+      // what the visitor saw in the form as the indicative price
+      ['Оценка на сайте', estimate ? `около ${estimate.hours} ч, около ${Math.round(estimate.cents / 100)} € (до скидки)` : ''],
       ['Комнат', data.rooms],
-      ['Адрес', `${data.street}, ${data.postalCode} ${data.city}`],
+      ['Адрес', address],
       ['Желаемая дата', data.preferredDate],
       ['Комментарий', data.notes],
       ['Язык', data.locale]

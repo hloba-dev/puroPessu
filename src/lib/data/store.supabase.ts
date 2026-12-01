@@ -111,7 +111,7 @@ async function loadBooking(token: string): Promise<BookingRecord | null> {
 }
 
 const insert =
-  <T>(table: 'contact_messages' | 'quote_requests' | 'gift_cards' | 'data_deletion_requests' | 'cleaning_requests', map: (input: T) => object) =>
+  <T>(table: 'contact_messages' | 'quote_requests' | 'gift_cards' | 'data_deletion_requests', map: (input: T) => object) =>
   async (input: T) => {
     const {error} = await createServiceClient()
       .from(table)
@@ -286,20 +286,37 @@ export const supabaseStore: Store = {
     locale: i.locale
   })),
 
-  insertCleaningRequest: insert('cleaning_requests', (i: Parameters<Store['insertCleaningRequest']>[0]) => ({
-    name: i.name,
-    phone: i.phone,
-    email: i.email ?? null,
-    cleaning_type: i.cleaningType,
-    area_m2: i.areaM2,
-    rooms: i.rooms,
-    street: i.street,
-    postal_code: i.postalCode,
-    city: i.city,
-    preferred_date: i.preferredDate ?? null,
-    notes: i.notes ?? null,
-    locale: i.locale
-  })),
+  async insertCleaningRequest(i) {
+    const row = {
+      name: i.name,
+      phone: i.phone,
+      email: i.email ?? null,
+      cleaning_type: i.cleaningType,
+      area_m2: i.areaM2,
+      rooms: i.rooms ?? null,
+      street: i.street ?? null,
+      postal_code: i.postalCode ?? null,
+      city: i.city ?? null,
+      preferred_date: i.preferredDate ?? null,
+      notes: i.notes ?? null,
+      locale: i.locale
+    };
+    const db = createServiceClient();
+    let {error} = await db.from('cleaning_requests').insert(row);
+    // a database without migration 20261201000001 still requires the address: the request must not be
+    // lost over that, so it is saved with the placeholders the admin page shows as "not given"
+    if (error?.code === '23502') {
+      ({error} = await db.from('cleaning_requests').insert({
+        ...row,
+        rooms: row.rooms ?? '',
+        street: row.street ?? '',
+        postal_code: row.postal_code ?? '00000',
+        city: row.city ?? ''
+      }));
+    }
+    if (error) console.error('[store] insert into cleaning_requests failed', error);
+    return !error;
+  },
 
   createQuoteUploads: (uploadId, files) => signedUploads(QUOTE_BUCKET, uploadId, files)
 };

@@ -4,16 +4,16 @@ import {Link} from '@/i18n/navigation';
 import type {Locale, StaticPathname} from '@/i18n/routing';
 import {getActiveCatalog, getGallery, getReviews, getSettings} from '@/lib/data/public';
 import {getMunicipalityFees} from '@/lib/data/areas';
-import {fill, formatEur, shortHour} from '@/lib/format';
+import {sofaFromCents} from '@/lib/booking/offers';
+import {fill, formatEur, l10n, shortHour} from '@/lib/format';
 import {localBusinessLd} from '@/lib/jsonld';
 import {localizedUrl, pageMetadata} from '@/lib/seo';
-import type {Catalog} from '@/lib/types';
 import {Hero} from '@/components/home/Hero';
 import {CtaBand} from '@/components/sections/CtaBand';
 import {Faq, type FaqItem} from '@/components/sections/Faq';
 import {GalleryGrid} from '@/components/sections/GalleryGrid';
 import {PriceRows, priceLabel} from '@/components/sections/PriceRows';
-import {PromoOffers} from '@/components/sections/PromoOffers';
+import {BundleRows, PromoOffers} from '@/components/sections/PromoOffers';
 import {ReviewsBlock} from '@/components/sections/ReviewsBlock';
 import {SectionHeader} from '@/components/sections/SectionHeader';
 import {SnapCarousel} from '@/components/ui/SnapCarousel';
@@ -38,14 +38,6 @@ export const revalidate = 300;
 
 type TitleText = {title: string; text: string};
 
-/** Cheapest bookable price in the catalog — the "alk." figure in titles and the hero. */
-function fromPrice(catalog: Catalog) {
-  const prices = catalog.services
-    .filter((s) => !s.isAddon && s.unit === 'item' && s.categorySlug === 'sofas' && s.slug !== 'ottoman-s' && s.slug !== 'ottoman-l')
-    .map((s) => s.priceCents);
-  return prices.length ? Math.min(...prices) : 0;
-}
-
 export async function generateMetadata({params}: PageProps<'/[locale]'>): Promise<Metadata> {
   const {locale} = (await params) as {locale: Locale};
   const [t, catalog, settings] = await Promise.all([
@@ -54,8 +46,10 @@ export async function generateMetadata({params}: PageProps<'/[locale]'>): Promis
     getSettings()
   ]);
   // price and opening hours in the title come from the database, like everywhere else
+  // the "from" price is the cheapest sofa (the main service), shown next to the minimum order
   const vars = {
-    price: formatEur(fromPrice(catalog), locale),
+    price: formatEur(sofaFromCents(catalog), locale),
+    min: formatEur(settings.minOrderCents, locale),
     from: shortHour(settings.openFrom),
     to: shortHour(settings.openTo)
   };
@@ -79,7 +73,8 @@ const SERVICE_CARDS: {key: string; href: StaticPathname; hash?: string; priceSlu
   {key: 'odor', href: '/hajunpoisto', priceSlug: 'odor-removal', category: 'odor'},
   {key: 'vehicles', href: '/auton-verhoilupesu', priceSlug: 'car-seat', category: 'vehicles'}
 ];
-const MINI_PRICE_SLUGS = ['armchair', 'sofa-2', 'sofa-3', 'corner', 'bed-double', 'chair-full'];
+// every "from" price of the service cards above has its own row here
+const MINI_PRICE_SLUGS = ['sofa-2', 'sofa-3', 'corner', 'armchair', 'ottoman-s', 'bed-single', 'bed-double', 'chair-seat', 'chair-full'];
 const BENEFIT_ICONS = [IconClock, IconHome, IconWind, IconShield];
 const WHY_ICONS = [IconWind, IconSpray, IconLeaf, IconSparkle, IconCheck, IconShield];
 
@@ -99,7 +94,7 @@ export default async function HomePage({params}: PageProps<'/[locale]'>) {
   ]);
 
   const hours = {from: shortHour(settings.openFrom), to: shortHour(settings.openTo)};
-  const priceFrom = fromPrice(catalog);
+  const priceFrom = sofaFromCents(catalog);
   const bySlug = new Map(catalog.services.map((s) => [s.slug, s]));
   const activeCategories = new Set(catalog.categories.map((c) => c.slug));
   const cards = SERVICE_CARDS.filter((c) => activeCategories.has(c.category) && bySlug.has(c.priceSlug));
@@ -116,6 +111,9 @@ export default async function HomePage({params}: PageProps<'/[locale]'>) {
   return (
     <>
       <Hero locale={locale} catalog={catalog} settings={settings} gallery={gallery} fromPriceCents={priceFrom} />
+
+      {/* bundle offers and discounts: the best deal of the site, right under the first screen */}
+      <PromoOffers catalog={catalog} promotions={settings.promotions} locale={locale} />
 
       {/* advantages */}
       <section className="border-y border-hairline bg-surface-2" aria-labelledby="benefits-title">
@@ -164,6 +162,10 @@ export default async function HomePage({params}: PageProps<'/[locale]'>) {
                     </span>
                     <IconArrow className="hidden text-muted transition-transform group-hover:translate-x-1 group-hover:text-teal-1 sm:block" />
                   </p>
+                  {/* which row of the price list costs this much: the same name and price as in the list below */}
+                  {bySlug.get(card.priceSlug)!.priceCents > 0 && (
+                    <p className="mt-1 text-sm leading-snug text-muted">{l10n(bySlug.get(card.priceSlug)!.name, locale)}</p>
+                  )}
                 </Link>
               </li>
             ))}
@@ -175,9 +177,6 @@ export default async function HomePage({params}: PageProps<'/[locale]'>) {
           </p>
         </div>
       </section>
-
-      {/* bundle offers and discounts */}
-      <PromoOffers catalog={catalog} promotions={settings.promotions} locale={locale} />
 
       {/* how it works */}
       <section className="section bg-surface-2" aria-labelledby="steps-title">
@@ -243,6 +242,8 @@ export default async function HomePage({params}: PageProps<'/[locale]'>) {
         </div>
       </section>
 
+      <ReviewsBlock reviews={reviews} settings={settings} locale={locale} />
+
       {/* short price list */}
       <section className="section" aria-labelledby="pricing-title">
         <div className="container-x grid gap-10 lg:grid-cols-[1.3fr_0.7fr]">
@@ -251,6 +252,7 @@ export default async function HomePage({params}: PageProps<'/[locale]'>) {
             <div className="mt-6">
               <PriceRows services={miniPrices} locale={locale} />
             </div>
+            <BundleRows catalog={catalog} promotions={settings.promotions} locale={locale} />
             <p className="mt-6 max-w-[62ch] text-base text-muted">
               {t('pricing.minOrder', {min: formatEur(settings.minOrderCents, locale)})}
             </p>
@@ -297,8 +299,6 @@ export default async function HomePage({params}: PageProps<'/[locale]'>) {
           </div>
         </div>
       </section>
-
-      <ReviewsBlock reviews={reviews} settings={settings} locale={locale} />
 
       {/* service area */}
       <section className="section" aria-labelledby="area-title">

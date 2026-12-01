@@ -1,21 +1,22 @@
 'use client';
 
-import {useEffect, useRef, useState} from 'react';
+import {useEffect, useState} from 'react';
 import {useForm, useWatch} from 'react-hook-form';
 import {zodResolver} from '@hookform/resolvers/zod';
 import {useLocale, useTranslations} from 'next-intl';
 import {sendCleaningAction} from '@/app/actions/forms';
 import type {Locale} from '@/i18n/routing';
-import {CLEANING_TYPES, ROOM_OPTIONS, cleaningFields, type CleaningFields} from '@/lib/cleaning/schema';
+import {CLEANING_HOURLY_CENTS, estimateCleaning} from '@/lib/cleaning/pricing';
+import {CLEANING_TYPES, cleaningFields, type CleaningFields} from '@/lib/cleaning/schema';
+import {formatEur} from '@/lib/format';
 import {localizedUrl} from '@/lib/seo';
 import {Field} from '@/components/forms/Field';
 import {FormFooter, FormSuccess, useFieldMessage, useFormSubmit} from '@/components/forms/shared';
 
-const legend = 'mb-4 text-lg font-semibold';
-
 /**
- * Callback request of the cleaning site: contact, home details and address.
- * The city is filled in from the postal code (the same lookup as the booking form) and stays editable.
+ * Callback request of the cleaning site. Four fields are enough to call back with a price: name, phone,
+ * type of cleaning and floor area; the indicative price follows the last two as they are typed.
+ * Postal code, date and comment are optional and stay folded until asked for; the address is agreed on the call.
  */
 export function CleaningForm() {
   const t = useTranslations('cleaning.form');
@@ -27,7 +28,6 @@ export function CleaningForm() {
     register,
     handleSubmit,
     control,
-    getValues,
     setValue,
     formState: {errors}
   } = useForm<CleaningFields>({
@@ -38,7 +38,7 @@ export function CleaningForm() {
       email: '',
       cleaningType: 'regular',
       area: '',
-      rooms: '2',
+      rooms: '',
       street: '',
       postalCode: '',
       city: '',
@@ -49,32 +49,33 @@ export function CleaningForm() {
     mode: 'onTouched'
   });
 
-  const postalCode = useWatch({control, name: 'postalCode'});
-  /** what the lookup last wrote into the city field: a city typed by the visitor is never overwritten */
-  const filledCity = useRef('');
-  const [lookup, setLookup] = useState<{postal: string; found: boolean} | null>(null);
+  const [cleaningType, area, postalCode] = useWatch({control, name: ['cleaningType', 'area', 'postalCode']});
+  const [more, setMore] = useState(false);
+  const [lookup, setLookup] = useState<{postal: string; city: string} | null>(null);
 
+  // the town is read from the postal code, so nobody has to type it
   useEffect(() => {
-    if (!/^\d{5}$/.test(postalCode ?? '')) return;
+    if (!/^\d{5}$/.test(postalCode ?? '')) {
+      setValue('city', '');
+      return;
+    }
     const controller = new AbortController();
     fetch(`/api/travel?postal=${postalCode}`, {signal: controller.signal})
       .then((res) => res.json())
       .then((quote: {municipality?: string}) => {
-        const municipality = quote.municipality;
-        setLookup({postal: postalCode, found: Boolean(municipality)});
-        if (!municipality) return;
-        const current = getValues('city').trim();
-        if (current === '' || current === filledCity.current) {
-          filledCity.current = municipality;
-          setValue('city', municipality, {shouldValidate: true});
-        }
+        const city = quote.municipality ?? '';
+        setLookup({postal: postalCode, city});
+        setValue('city', city);
       })
-      // the lookup is a convenience: without it the visitor types the city
+      // the lookup is a convenience: the address is agreed on the call anyway
       .catch(() => {});
     return () => controller.abort();
-  }, [postalCode, getValues, setValue]);
+  }, [postalCode, setValue]);
 
-  const unknownPostal = lookup !== null && lookup.postal === postalCode && !lookup.found;
+  const found = lookup !== null && lookup.postal === postalCode ? lookup : null;
+  const estimate = /^\d{1,4}$/.test(area ?? '') ? estimateCleaning(cleaningType, Number(area)) : null;
+  const rate = formatEur(CLEANING_HOURLY_CENTS, locale);
+  const optionalOpen = more || Boolean(errors.postalCode || errors.preferredDate || errors.notes);
 
   if (form.status === 'done') return <FormSuccess>{t('success')}</FormSuccess>;
 
@@ -82,70 +83,69 @@ export function CleaningForm() {
     <form
       noValidate
       onSubmit={handleSubmit((values) => form.submit((meta) => sendCleaningAction({...values, ...meta})))}
-      className="glass space-y-9 p-6 sm:p-9"
+      className="glass space-y-7 p-6 sm:p-9"
     >
-      <fieldset>
-        <legend className={legend}>{t('contactLegend')}</legend>
-        <div className="grid gap-5 sm:grid-cols-2">
-          <Field label={t('name')} error={message(errors.name?.message)}>
-            <input className="field" autoComplete="name" autoCapitalize="words" {...register('name')} />
-          </Field>
-          <Field label={t('phone')} error={message(errors.phone?.message)}>
-            <input className="field" type="tel" autoComplete="tel" placeholder="+358 40 123 4567" {...register('phone')} />
-          </Field>
-          <Field label={t('email')} optional={tf('optional')} error={message(errors.email?.message)} className="sm:col-span-2">
-            <input className="field" type="email" autoComplete="email" {...register('email')} />
-          </Field>
-        </div>
-      </fieldset>
+      <div className="grid gap-5 sm:grid-cols-2">
+        <Field label={t('name')} error={message(errors.name?.message)}>
+          <input className="field" autoComplete="name" autoCapitalize="words" {...register('name')} />
+        </Field>
+        <Field label={t('phone')} error={message(errors.phone?.message)}>
+          <input className="field" type="tel" autoComplete="tel" placeholder="+358 40 123 4567" {...register('phone')} />
+        </Field>
+        <Field label={t('cleaningType')}>
+          <select className="field" {...register('cleaningType')}>
+            {CLEANING_TYPES.map((type) => (
+              <option key={type} value={type}>
+                {t(`types.${type}`)}
+              </option>
+            ))}
+          </select>
+        </Field>
+        <Field label={t('area')} error={message(errors.area?.message)}>
+          <input className="field" inputMode="numeric" maxLength={4} placeholder={t('areaPlaceholder')} {...register('area')} />
+        </Field>
+      </div>
 
-      <fieldset>
-        <legend className={legend}>{t('homeLegend')}</legend>
+      {/* the calculator: floor area + type of cleaning → indicative price */}
+      <div className="rounded-2xl border border-teal-2/30 bg-teal-soft px-5 py-4" aria-live="polite" data-cleaning-estimate>
+        <p className="text-sm font-semibold tracking-wide text-teal-1 uppercase">{t('estimateTitle')}</p>
+        {estimate ? (
+          <>
+            <p className="mt-1 text-xl leading-snug font-bold">
+              {t('estimate', {
+                hours: new Intl.NumberFormat(locale).format(estimate.hours),
+                price: formatEur(estimate.cents, locale)
+              })}
+            </p>
+            <p className="mt-1 text-sm text-muted">{t('estimateNote', {rate})}</p>
+          </>
+        ) : (
+          <p className="mt-1 text-base text-muted">{cleaningType === 'other' ? t('estimateOther') : t('estimateEmpty')}</p>
+        )}
+      </div>
+
+      {optionalOpen ? (
         <div className="grid gap-5 sm:grid-cols-2">
-          <Field label={t('cleaningType')} className="sm:col-span-2">
-            <select className="field" {...register('cleaningType')}>
-              {CLEANING_TYPES.map((type) => (
-                <option key={type} value={type}>
-                  {t(`types.${type}`)}
-                </option>
-              ))}
-            </select>
-          </Field>
-          <Field label={t('area')} error={message(errors.area?.message)}>
-            <input className="field" inputMode="numeric" maxLength={4} placeholder={t('areaPlaceholder')} {...register('area')} />
-          </Field>
-          <Field label={t('rooms')}>
-            <select className="field" {...register('rooms')}>
-              {ROOM_OPTIONS.map((rooms) => (
-                <option key={rooms} value={rooms}>
-                  {rooms === '5+' ? t('roomsMore') : t('roomsOption', {count: Number(rooms)})}
-                </option>
-              ))}
-            </select>
+          <Field
+            label={t('postalCode')}
+            optional={tf('optional')}
+            hint={found ? (found.city ? t('cityFound', {city: found.city}) : t('postalUnknown')) : t('postalHint')}
+            error={message(errors.postalCode?.message)}
+          >
+            <input className="field" inputMode="numeric" autoComplete="postal-code" maxLength={5} placeholder="00100" {...register('postalCode')} />
           </Field>
           <Field label={t('preferredDate')} optional={tf('optional')} error={message(errors.preferredDate?.message)}>
             <input className="field" type="date" {...register('preferredDate')} />
-          </Field>
-        </div>
-      </fieldset>
-
-      <fieldset>
-        <legend className={legend}>{t('addressLegend')}</legend>
-        <div className="grid gap-5 sm:grid-cols-2">
-          <Field label={t('postalCode')} error={message(errors.postalCode?.message)}>
-            <input className="field" inputMode="numeric" autoComplete="postal-code" maxLength={5} placeholder="00100" {...register('postalCode')} />
-          </Field>
-          <Field label={t('city')} hint={unknownPostal ? t('cityUnknown') : t('cityHint')} error={message(errors.city?.message)}>
-            <input className="field" autoComplete="address-level2" {...register('city')} />
-          </Field>
-          <Field label={t('street')} error={message(errors.street?.message)} className="sm:col-span-2">
-            <input className="field" autoComplete="street-address" placeholder={t('streetPlaceholder')} {...register('street')} />
           </Field>
           <Field label={t('notes')} optional={tf('optional')} error={message(errors.notes?.message)} className="sm:col-span-2">
             <textarea className="field min-h-24" placeholder={t('notesPlaceholder')} {...register('notes')} />
           </Field>
         </div>
-      </fieldset>
+      ) : (
+        <button type="button" className="link inline-flex min-h-11 items-center font-medium" onClick={() => setMore(true)}>
+          + {t('more')}
+        </button>
+      )}
 
       <FormFooter
         form={form}

@@ -1,6 +1,6 @@
 import type {Locale} from '@/i18n/routing';
 import {l10n} from '@/lib/format';
-import {SITE_URL} from '@/lib/site';
+import {SITE_URL, realAddress, realBusinessId} from '@/lib/site';
 import type {Review, Service, Settings} from '@/lib/types';
 
 type Ld = Record<string, unknown>;
@@ -36,10 +36,10 @@ export function localBusinessLd(opts: {
     image: `${SITE_URL}/og-default.png`,
     telephone: settings.phone.replace(/\s/g, ''),
     email: settings.email,
+    // a home-service business: without a real street address only the locality is published
     address: {
       '@type': 'PostalAddress',
-      streetAddress: settings.address.street,
-      postalCode: settings.address.postalCode,
+      ...(realAddress(settings.address) ? {streetAddress: settings.address.street, postalCode: settings.address.postalCode} : {}),
       addressLocality: settings.address.city,
       addressCountry: 'FI'
     },
@@ -58,6 +58,8 @@ export function localBusinessLd(opts: {
     knowsLanguage: ['fi', 'ru', 'en']
   };
   if (sameAs.length) ld.sameAs = sameAs;
+  const businessId = realBusinessId(settings.yTunnus);
+  if (businessId) ld.taxID = businessId;
   // aggregateRating only when real, published reviews exist in the database
   if (reviews.length > 0) {
     ld.aggregateRating = {

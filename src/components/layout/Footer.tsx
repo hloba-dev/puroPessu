@@ -4,7 +4,7 @@ import {Link} from '@/i18n/navigation';
 import type {StaticPathname} from '@/i18n/routing';
 import {getActiveCatalog, getSettings} from '@/lib/data/public';
 import {shortHour} from '@/lib/format';
-import {telLink, waLink} from '@/lib/site';
+import {realAddress, realBusinessId, telLink, waLink} from '@/lib/site';
 import {IconClock, IconMail, IconPhone, IconWhatsApp} from '@/components/ui/icons';
 import {CookieSettingsButton} from './CookieBanner';
 
@@ -41,6 +41,10 @@ export async function Footer() {
     {href: settings.social.instagram, label: 'Instagram'},
     {href: settings.social.googleReviews, label: t('googleReviews')}
   ].filter((s) => s.href);
+
+  // placeholders of a fresh install are never printed: the lines appear once real details are saved in /admin
+  const address = realAddress(settings.address);
+  const businessId = realBusinessId(settings.yTunnus);
 
   const linkCls = 'flex min-h-11 items-center text-base text-muted transition-colors hover:text-text min-[701px]:min-h-0';
 
@@ -116,10 +120,18 @@ export async function Footer() {
           </ul>
           <address className="mt-4 text-base not-italic text-muted">
             {settings.legalName}
-            <br />
-            {settings.address.street}, {settings.address.postalCode} {settings.address.city}
-            <br />
-            {t('businessId')}: {settings.yTunnus}
+            {address && (
+              <>
+                <br />
+                {address}
+              </>
+            )}
+            {businessId && (
+              <>
+                <br />
+                {t('businessId')}: {businessId}
+              </>
+            )}
           </address>
         </div>
       </div>

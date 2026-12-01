@@ -3,11 +3,12 @@ import {getImageProps} from 'next/image';
 import {getTranslations} from 'next-intl/server';
 import {Link} from '@/i18n/navigation';
 import type {Locale} from '@/i18n/routing';
+import {bundleOffers, exampleSofa} from '@/lib/booking/offers';
 import {formatEur, l10n, shortHour} from '@/lib/format';
 import type {Catalog, GalleryItem, Settings} from '@/lib/types';
 import {BeforeAfter} from '@/components/BeforeAfter';
 import {GlowButton} from '@/components/ui/GlowButton';
-import {IconArrow, IconCheck, IconClock, IconShield} from '@/components/ui/icons';
+import {IconArrow, IconCheck, IconClock, IconShield, IconSofa} from '@/components/ui/icons';
 import {SnapCarousel} from '@/components/ui/SnapCarousel';
 import {RingMotion} from './RingMotion';
 import styles from './Hero.module.css';
@@ -65,6 +66,9 @@ export async function Hero({locale, catalog, settings, gallery, fromPriceCents}:
   const trust = t.raw('trust') as string[];
   // the first-order discount is set in /admin; at 0 the offer simply is not shown
   const firstOrderPct = settings.promotions.firstOrderPct;
+  // the bundle named on the first screen: sofa + single mattress, priced like the offer card below
+  const bundle = bundleOffers(catalog, settings.promotions).find((offer) => offer.kind === 'mattress-single');
+  const bundleSofa = exampleSofa(catalog);
 
   return (
     <section className={styles.hero} aria-labelledby="hero-title">
@@ -97,7 +101,7 @@ export async function Hero({locale, catalog, settings, gallery, fromPriceCents}:
             </span>
           </h1>
           <p className={`${styles.sub} ${styles.rise}`} style={delay(0.3)}>
-            {t('sub', {price: formatEur(fromPriceCents, locale)})}
+            {t('sub', {price: formatEur(fromPriceCents, locale), min: formatEur(settings.minOrderCents, locale)})}
           </p>
           <div className={`${styles.ctas} ${styles.rise}`} style={delay(0.4)}>
             {/* the reason to book now sits right on top of the booking button, and is itself a way into the booking */}
@@ -141,6 +145,20 @@ export async function Hero({locale, catalog, settings, gallery, fromPriceCents}:
               </li>
             ))}
           </ul>
+          {bundle && bundleSofa && (
+            <a href="#paketit" className={`${styles.bundle} ${styles.rise}`} style={delay(0.55)} data-hero-bundle>
+              <IconSofa width={18} height={18} />
+              <span>
+                {t.rich('bundle', {
+                  price: formatEur(bundleSofa.priceCents + bundle.extraCents, locale),
+                  old: formatEur(bundleSofa.priceCents + bundle.addedCents, locale),
+                  b: (chunks) => <strong>{chunks}</strong>,
+                  s: (chunks) => <s>{chunks}</s>
+                })}
+              </span>
+              <IconArrow width={16} height={16} />
+            </a>
+          )}
         </div>
 
         {featured && (

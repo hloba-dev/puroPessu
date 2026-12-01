@@ -112,6 +112,10 @@
   .call span {
     display: none;
   }
+  /* seven links: a little tighter, so the longest (Finnish) labels still fit */
+  .link {
+    padding: 0 8px;
+  }
 }
 
 .burger {

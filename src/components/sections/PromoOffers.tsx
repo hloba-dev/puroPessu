@@ -1,4 +1,5 @@
 import {getTranslations} from 'next-intl/server';
+import {Link} from '@/i18n/navigation';
 import type {Locale} from '@/i18n/routing';
 import {bundleOffers, bundleRows, exampleSofa, type BundleOffer} from '@/lib/booking/offers';
 import {formatEur, l10n} from '@/lib/format';
@@ -44,7 +45,7 @@ export async function PromoOffers({catalog, promotions, locale}: Props) {
   if (offers.length === 0 || !sofa) return null;
 
   return (
-    <section className="section" aria-labelledby="promo-title">
+    <section id="paketit" className="section scroll-mt-20" aria-labelledby="promo-title">
       <div className="container-x">
         <div className={`on-dark ${styles.panel}`}>
           <div className="max-w-3xl">
@@ -109,6 +110,43 @@ export async function PromoOffers({catalog, promotions, locale}: Props) {
         </div>
       </div>
     </section>
+  );
+}
+
+/** The bundles as rows of the short price list on the home page: the same numbers as on the offer cards. */
+export async function BundleRows({catalog, promotions, locale}: Props) {
+  const [t, tp] = await Promise.all([getTranslations('promo'), getTranslations('prices')]);
+  const offers = bundleOffers(catalog, promotions);
+  const sofa = exampleSofa(catalog);
+  if (offers.length === 0 || !sofa) return null;
+
+  return (
+    <div className="mt-8">
+      <h3 className="text-lg font-semibold">{t('eyebrow')}</h3>
+      <p className="mt-1 text-sm text-muted">{t('example', {sofa: l10n(sofa.name, locale)})}</p>
+      <ul className="mt-2 divide-y divide-hairline">
+        {offers.map((offer) => {
+          const name = t(`${TITLE_KEY[offer.kind]}.title`, {count: promotions.bundleChairsCount});
+          const price = formatEur(sofa.priceCents + offer.extraCents, locale);
+          return (
+            <li key={offer.kind} className="flex flex-wrap items-center gap-x-4 gap-y-2 py-4">
+              <p className="min-w-0 flex-1 basis-56 font-medium">{name}</p>
+              <p className="whitespace-nowrap">
+                <s className="mr-2 text-base text-muted">{formatEur(sofa.priceCents + offer.addedCents, locale)}</s>
+                <span className="text-lg font-semibold text-teal-1">{price}</span>
+              </p>
+              <Link
+                href={{pathname: '/varaa-aika', query: {items: offer.items}}}
+                aria-label={`${t('book')}: ${name}, ${price}`}
+                className="flex min-h-11 items-center rounded-xl border border-text/20 px-4 text-sm font-semibold transition-colors hover:border-teal-2 hover:text-teal-1"
+              >
+                {tp('book')}
+              </Link>
+            </li>
+          );
+        })}
+      </ul>
+    </div>
   );
 }
 

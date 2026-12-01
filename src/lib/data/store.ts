@@ -110,10 +110,10 @@ export interface CleaningRequestInput {
   email?: string;
   cleaningType: 'regular' | 'deep' | 'move_out' | 'other';
   areaM2: number;
-  rooms: string;
-  street: string;
-  postalCode: string;
-  city: string;
+  rooms?: string;
+  street?: string;
+  postalCode?: string;
+  city?: string;
   /** YYYY-MM-DD */
   preferredDate?: string;
   notes?: string;

@@ -7,7 +7,7 @@ import {getActiveCatalog, getSettings} from '@/lib/data/public';
 import {fill, shortHour} from '@/lib/format';
 import {localBusinessLd} from '@/lib/jsonld';
 import {localizedUrl, pageMetadata} from '@/lib/seo';
-import {telLink, waLink} from '@/lib/site';
+import {realAddress, realBusinessId, telLink, waLink} from '@/lib/site';
 import {ContactForm} from '@/components/forms/ContactForm';
 import {Faq} from '@/components/sections/Faq';
 import {OsmMap} from '@/components/sections/OsmMap';
@@ -89,10 +89,18 @@ export default async function ContactPageRoute({params}: PageProps<'/[locale]/yh
               <h2 className="font-semibold">{content.billing.title}</h2>
               <address className="mt-2 text-base not-italic text-text">
                 {settings.legalName}
-                <br />
-                {settings.address.street}, {settings.address.postalCode} {settings.address.city}
-                <br />
-                {tp('businessId')}: {settings.yTunnus}
+                {realAddress(settings.address) && (
+                  <>
+                    <br />
+                    {realAddress(settings.address)}
+                  </>
+                )}
+                {realBusinessId(settings.yTunnus) && (
+                  <>
+                    <br />
+                    {tp('businessId')}: {realBusinessId(settings.yTunnus)}
+                  </>
+                )}
               </address>
               <p className="mt-3 text-base text-muted">{content.billing.text}</p>
             </div>

@@ -4,12 +4,19 @@ import type {Locale} from '@/i18n/routing';
 import {getSettings} from '@/lib/data/public';
 import {shortHour} from '@/lib/format';
 import {localizedUrl} from '@/lib/seo';
-import {telLink, waLink} from '@/lib/site';
+import {realAddress, realBusinessId, telLink, waLink} from '@/lib/site';
 import {IconArrow, IconClock, IconMail, IconPhone, IconWhatsApp} from '@/components/ui/icons';
 
 /** Footer of the cleaning site: contacts and the way to the main site (upholstery cleaning, privacy policy). */
 export async function CleaningFooter({locale}: {locale: Locale}) {
   const [t, tf, settings] = await Promise.all([getTranslations('cleaning'), getTranslations('footer'), getSettings()]);
+  const address = realAddress(settings.address);
+  const businessId = realBusinessId(settings.yTunnus);
+  const social = [
+    {href: settings.social.facebook, label: 'Facebook'},
+    {href: settings.social.instagram, label: 'Instagram'},
+    {href: settings.social.googleReviews, label: tf('googleReviews')}
+  ].filter((s) => s.href);
   const row = 'flex min-h-11 items-center gap-2.5 hover:text-teal-1 min-[701px]:min-h-0';
 
   return (
@@ -23,6 +30,17 @@ export async function CleaningFooter({locale}: {locale: Locale}) {
             </span>
           </p>
           <p className="mt-4 max-w-sm text-base text-muted">{t('footer.tagline')}</p>
+          {social.length > 0 && (
+            <ul className="mt-4 flex flex-wrap gap-4">
+              {social.map((s) => (
+                <li key={s.label}>
+                  <a href={s.href} className="flex min-h-11 items-center text-base text-muted transition-colors hover:text-text min-[701px]:min-h-0" rel="noopener" target="_blank">
+                    {s.label}
+                  </a>
+                </li>
+              ))}
+            </ul>
+          )}
         </div>
 
         <div>
@@ -57,8 +75,18 @@ export async function CleaningFooter({locale}: {locale: Locale}) {
           </ul>
           <address className="mt-4 text-base not-italic text-muted">
             {settings.legalName}
-            <br />
-            {tf('businessId')}: {settings.yTunnus}
+            {address && (
+              <>
+                <br />
+                {address}
+              </>
+            )}
+            {businessId && (
+              <>
+                <br />
+                {tf('businessId')}: {businessId}
+              </>
+            )}
           </address>
         </div>
       </div>

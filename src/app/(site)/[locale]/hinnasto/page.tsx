@@ -3,10 +3,11 @@ import {getTranslations, setRequestLocale} from 'next-intl/server';
 import type {Locale} from '@/i18n/routing';
 import {getContent} from '@/content';
 import {getActiveCatalog, getSettings} from '@/lib/data/public';
+import {sofaFromCents} from '@/lib/booking/offers';
 import {fill, formatEur, l10n} from '@/lib/format';
 import {offerCatalogLd} from '@/lib/jsonld';
 import {localizedUrl, pageMetadata} from '@/lib/seo';
-import {waLink} from '@/lib/site';
+import {realBusinessId, waLink} from '@/lib/site';
 import type {Catalog, Settings} from '@/lib/types';
 import {CardGrid} from '@/components/sections/blocks';
 import {CtaBand} from '@/components/sections/CtaBand';
@@ -25,9 +26,8 @@ export const revalidate = 300;
 const VERO_URL = 'https://www.vero.fi/henkiloasiakkaat/vahennykset/kotitalousvahennys/';
 
 function vars(catalog: Catalog, settings: Settings, locale: Locale) {
-  const prices = catalog.services.filter((s) => !s.isAddon && s.categorySlug === 'sofas' && !s.slug.startsWith('ottoman')).map((s) => s.priceCents);
   return {
-    price: formatEur(prices.length ? Math.min(...prices) : 0, locale),
+    price: formatEur(sofaFromCents(catalog), locale),
     min: formatEur(settings.minOrderCents, locale)
   };
 }
@@ -91,7 +91,7 @@ export default async function PricingPageRoute({params}: PageProps<'/[locale]/hi
         </div>
       </section>
 
-      <section className="section bg-surface-2" aria-labelledby="pricing-promo">
+      <section id="paketit" className="section scroll-mt-24 bg-surface-2" aria-labelledby="pricing-promo">
         <div className="container-x">
           <SectionHeader id="pricing-promo" eyebrow={tpromo('eyebrow')} title={tpromo('title')} lead={tpromo('drying')} />
           <div className="mt-10">
@@ -115,7 +115,7 @@ export default async function PricingPageRoute({params}: PageProps<'/[locale]/hi
         <div className="container-x">
           <SectionHeader id="kotitalousvahennys" title={content.deduction.title} lead={content.deduction.lead} />
           {/* the placeholder ID of a fresh install is not a claim we can make */}
-          {/^\d{7}-\d$/.test(settings.yTunnus) && settings.yTunnus !== '0000000-0' && (
+          {realBusinessId(settings.yTunnus) && (
             <p className="mt-4 max-w-3xl text-base text-muted">
               {fill(content.deduction.registered, {company: settings.legalName, yTunnus: settings.yTunnus})}
             </p>

@@ -12,6 +12,8 @@ import styles from './NavPill.module.css';
 
 export interface NavLink {
   href: StaticPathname;
+  /** anchor on that page (the bundle offers of the home page) */
+  hash?: string;
   label: string;
 }
 
@@ -101,11 +103,11 @@ export function NavPill({brand, links, bookLabel, phone, callLabel, menuLabel, c
           <nav aria-label={navLabel}>
             <ul className={styles.links}>
               {links.map((link) => (
-                <li key={link.href}>
+                <li key={link.label}>
                   <Link
-                    href={link.href}
+                    href={link.hash ? {pathname: link.href, hash: link.hash} : link.href}
                     className={styles.link}
-                    aria-current={pathname === link.href ? 'page' : undefined}
+                    aria-current={!link.hash && pathname === link.href ? 'page' : undefined}
                     onClick={close}
                   >
                     {link.label}

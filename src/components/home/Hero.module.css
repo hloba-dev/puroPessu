@@ -175,6 +175,37 @@
   translate: 3px 0;
 }
 
+/* the best deal of the site, named on the first screen: leads to the bundle cards right below */
+.bundle {
+  display: inline-flex;
+  align-items: center;
+  gap: 9px;
+  max-width: 100%;
+  margin-top: 16px;
+  padding: 8px 14px;
+  border-radius: 12px;
+  border: 1px solid color-mix(in oklab, var(--teal-2) 34%, transparent);
+  background: var(--teal-soft);
+  font-size: 15px;
+  line-height: 1.3;
+  color: var(--text);
+  transition: border-color 0.15s;
+}
+.bundle:hover {
+  border-color: var(--teal-2);
+}
+.bundle svg {
+  flex-shrink: 0;
+  color: var(--teal-1);
+}
+.bundle strong {
+  font-weight: 700;
+  color: var(--teal-1);
+}
+.bundle s {
+  color: var(--muted);
+}
+
 /* compact copies of the badges for phones, see the phone block below */
 .chips {
   display: none;
@@ -672,6 +703,12 @@
     gap: 6px 14px;
     margin-top: 14px;
     font-size: 13px;
+  }
+  .bundle {
+    order: 5;
+    justify-self: start;
+    margin-top: 12px;
+    font-size: 14px;
   }
   .sub {
     order: 6;

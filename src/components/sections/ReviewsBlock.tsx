@@ -17,6 +17,18 @@ export async function ReviewsBlock({reviews, settings, locale}: {reviews: Review
     <section className="section">
       <div className="container-x">
         <SectionHeader eyebrow={t('eyebrow')} title={t('title')} />
+        {/* the average of the published reviews themselves, never a number typed in by hand */}
+        {reviews.length > 0 && (
+          <p className="mt-4 flex items-center gap-2 text-lg font-semibold" data-reviews-summary>
+            <IconStar width={20} height={20} className="text-star" />
+            {t('summary', {
+              rating: new Intl.NumberFormat(locale, {minimumFractionDigits: 1, maximumFractionDigits: 1}).format(
+                reviews.reduce((sum, r) => sum + r.rating, 0) / reviews.length
+              ),
+              count: reviews.length
+            })}
+          </p>
+        )}
         {sorted.length > 0 && (
           <ul className="mt-10 grid gap-5 md:grid-cols-2">
             {sorted.map((review) => (

@@ -8,6 +8,7 @@ import {getContent} from '@/content';
 import type {LandingKind} from '@/components/landing/landing-page';
 import {LANDINGS} from '@/components/landing/landing-page';
 import {landingVars} from '@/components/landing/ServiceLandingView';
+import {sofaFromCents} from '@/lib/booking/offers';
 import {getActiveCatalog, getSettings} from '@/lib/data/public';
 import {formatEur, shortHour} from '@/lib/format';
 
@@ -75,7 +76,7 @@ export async function landingOg(kind: LandingKind, {params}: OgParams) {
 /** OG image for pages with a plain title and the site-wide "from" price. */
 export async function pageOg(pick: 'home' | 'pricing' | 'business' | 'booking', {params}: OgParams) {
   const {locale, content, catalog, footer, from} = await context(params);
-  const cheapest = catalog.services.find((s) => s.slug === 'armchair')?.priceCents;
+  const cheapest = sofaFromCents(catalog);
   const price = cheapest ? `${from} ${formatEur(cheapest, locale)}` : undefined;
   if (pick === 'home') {
     const t = await getTranslations({locale, namespace: 'home.hero'});

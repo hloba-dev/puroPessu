@@ -25,7 +25,19 @@ test('the cleaning site answers only on its own host', async ({request}) => {
   expect(await (await request.get('/')).text()).not.toContain('Kotisiivous');
 });
 
-test('a visitor leaves a callback request; the city follows the postal code and can be corrected', async ({browser}) => {
+test('the page shows the hourly rate, indicative prices and the way to upholstery cleaning', async ({page}) => {
+  await page.goto(CLEANING);
+  await expect(page.locator('[data-cleaning-rate]')).toContainText('48,20');
+  // 40 m² of regular cleaning: 2 h at the hourly rate
+  const prices = page.getByRole('table');
+  await expect(prices.getByRole('row', {name: /enintään 40 m²/})).toContainText('noin 96');
+  await expect(page.getByRole('heading', {name: 'Miksi Puro'})).toBeVisible();
+  await expect(page.getByRole('link', {name: 'Siirry sohvanpesun sivulle'})).toHaveAttribute('href', 'https://puropesu.fi');
+  // the placeholder business ID of a fresh install is never printed
+  await expect(page.locator('footer')).not.toContainText('0000000-0');
+});
+
+test('a visitor leaves a callback request with four fields and sees the indicative price', async ({browser}) => {
   // own address for the rate limit
   const context = await browser.newContext({extraHTTPHeaders: {'x-forwarded-for': '203.0.113.71'}});
   const page = await context.newPage();
@@ -39,24 +51,22 @@ test('a visitor leaves a callback request; the city follows the postal code and 
 
   await form.getByLabel('Nimi').fill('Testi Asiakas');
   await form.getByLabel('Puhelinnumero').fill('040 123 4567');
-  await form.getByLabel('Siivouksen tyyppi').selectOption('move_out');
+  // the address is not asked for at all
+  await expect(form.getByLabel('Katuosoite')).toHaveCount(0);
+
+  const estimate = form.locator('[data-cleaning-estimate]');
   await form.getByLabel('Pinta-ala, m²').fill('56');
-  await form.getByLabel('Huoneiden määrä').selectOption('3');
+  await expect(estimate).toContainText('noin 3 h');
+  await expect(estimate).toContainText('145');
+  await form.getByLabel('Siivouksen tyyppi').selectOption('move_out');
+  await expect(estimate).toContainText('noin 6,5 h');
 
-  const city = form.getByLabel('Postitoimipaikka');
-  await form.getByLabel('Postinumero').fill('00100');
-  await expect(city).toHaveValue('Helsinki');
-  // another postal code replaces the city the lookup wrote…
+  // optional details stay folded until asked for; the town follows the postal code
+  await expect(form.getByLabel('Postinumero')).toHaveCount(0);
+  await form.getByRole('button', {name: /Lisää tietoja/}).click();
   await form.getByLabel('Postinumero').fill('02100');
-  await expect(city).toHaveValue('Espoo');
-  // …but never one the visitor typed
-  await city.fill('Tapiola');
-  const lookup = page.waitForResponse((res) => res.url().includes('/api/travel?postal=00100'));
-  await form.getByLabel('Postinumero').fill('00100');
-  await lookup;
-  await expect(city).toHaveValue('Tapiola');
+  await expect(form.getByText('Postitoimipaikka: Espoo')).toBeVisible();
 
-  await form.getByLabel('Katuosoite').fill('Testikatu 1 A 2');
   await form.getByRole('checkbox').check();
   await form.getByRole('button', {name: 'Jätä soittopyyntö'}).click();
   await expect(page.getByRole('status')).toContainText('Saimme soittopyyntösi');

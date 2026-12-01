@@ -8,6 +8,7 @@ export async function Header() {
   const links: NavLink[] = [
     {href: '/palvelut', label: t('services')},
     {href: '/hinnasto', label: t('prices')},
+    {href: '/', hash: 'paketit', label: t('bundles')},
     {href: '/yrityksille', label: t('business')},
     {href: '/tietoa-meista', label: t('about')},
     {href: '/vinkit', label: t('tips')},

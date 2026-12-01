@@ -19,7 +19,8 @@
       "fi": "Suomeksi",
       "ru": "По-русски",
       "en": "In English"
-    }
+    },
+    "bundles": "Paketit"
   },
   "common": {
     "skip": "Siirry sisältöön",
@@ -107,12 +108,12 @@
   },
   "home": {
     "metaTitle": "Sohvan pesu kotonasi Helsingissä — alk. {price}, joka päivä {from}–{to} | Puro",
-    "metaDescription": "Sohvien, nojatuolien ja patjojen syväpesu kotonasi Helsingissä, Espoossa ja Vantaalla. Joka päivä {from}–{to}, alk. {price}. Turvalliset ammattipesuaineet, 30 min kuivatus kaupan päälle.",
+    "metaDescription": "Sohvien, nojatuolien ja patjojen syväpesu kotonasi Helsingissä, Espoossa ja Vantaalla. Joka päivä {from}–{to}. Sohvan pesu alk. {price}, vähimmäistilaus {min}. Turvalliset ammattipesuaineet, 30 min kuivatus kaupan päälle.",
     "hero": {
       "badge": "Paikan päällä · joka päivä {from}–{to}",
       "h1Line1": "Sohvan pesu",
       "h1Line2": "kotonasi",
-      "sub": "Sohvien, nojatuolien ja patjojen syväpesu ammattipesuaineilla Helsingissä ja koko pääkaupunkiseudulla. Alk. {price} — 30 min kuivatus puhaltimilla aina kaupan päälle, ei ennakkomaksua.",
+      "sub": "Sohvien, nojatuolien ja patjojen syväpesu ammattipesuaineilla Helsingissä ja koko pääkaupunkiseudulla. Sohvan pesu alk. {price}, vähimmäistilaus {min}. 30 min kuivatus puhaltimilla aina kaupan päälle, ei ennakkomaksua.",
       "cta": "Varaa aika",
       "ctaSecondary": "Katso hinnasto",
       "mockTitle": "Mitä pestään?",
@@ -132,7 +133,8 @@
         "title": "Ensimmäinen tilaus",
         "note": "Lasketaan varauksessa automaattisesti — koodia ei tarvita",
         "noteShort": "Automaattisesti, ilman koodia"
-      }
+      },
+      "bundle": "Sohva + patja samalla käynnillä: <b>{price}</b>, erikseen <s>{old}</s>"
     },
     "benefits": {
       "title": "Miksi varata meiltä",
@@ -312,7 +314,8 @@
     "eyebrow": "Arvostelut",
     "title": "Asiakkaiden kokemuksia",
     "google": "Lue arvostelut Googlessa",
-    "rating": "{rating} / 5 tähteä"
+    "rating": "{rating} / 5 tähteä",
+    "summary": "{rating} / 5 · {count, plural, one {# arvostelu} other {# arvostelua}}"
   },
   "forms": {
     "errors": {
@@ -756,7 +759,7 @@
   "cleaning": {
     "meta": {
       "title": "Kotisiivous Helsingissä, Espoossa ja Vantaalla | Puro",
-      "description": "Asuntojen ja omakotitalojen siivous: Helsinki, Espoo, Vantaa, Kerava, Tuusula ja Järvenpää. Jätä soittopyyntö ja kerro kodin koko ja osoite — soitamme ja kerromme hinnan."
+      "description": "Asuntojen ja omakotitalojen siivous: Helsinki, Espoo, Vantaa, Kerava, Tuusula ja Järvenpää. Alk. {rate} / tunti, sis. alv. Jätä soittopyyntö — soitamme ja kerromme tarkan hinnan."
     },
     "brand": "Kotisiivous",
     "cta": "Jätä soittopyyntö",
@@ -764,11 +767,11 @@
     "hero": {
       "badge": "Helsinki · Espoo · Vantaa · Kerava · Tuusula · Järvenpää",
       "title": "Kotisiivous Helsingissä, Espoossa ja Vantaalla",
-      "intro": "Siivoamme asunnot ja omakotitalot. Kerro kodin koko ja osoite, niin soitamme takaisin, kerromme hinnan ja sovimme sinulle sopivan ajan.",
+      "intro": "Siivoamme asunnot ja omakotitalot. Jätä puhelinnumerosi ja kodin pinta-ala, niin soitamme, kerromme tarkan hinnan ja sovimme sinulle sopivan ajan.",
       "points": [
         "Omat välineet ja ammattipesuaineet mukana",
         "Pesuaineet ovat turvallisia lapsille ja lemmikeille",
-        "Hinta sovitaan puhelimessa ennen siivousta"
+        "{rate} / tunti, sis. alv — tarkka hinta sovitaan ennen siivousta"
       ],
       "imageAlt": "Puron siivoojat imuroivat mattoa, pesevät lattiaa ja järjestävät hyllyä olohuoneessa"
     },
@@ -815,7 +818,7 @@
       "items": [
         {
           "title": "Jätä soittopyyntö",
-          "text": "Täytä lomake: asunnon tai talon koko, huoneiden määrä ja osoite. Siihen menee pari minuuttia."
+          "text": "Kerro nimesi, puhelinnumerosi ja kodin pinta-ala. Siihen menee minuutti."
         },
         {
           "title": "Soitamme sinulle",
@@ -830,12 +833,8 @@
     "form": {
       "title": "Jätä soittopyyntö",
       "lead": "Täytä tiedot, niin soitamme sinulle. Soitamme joka päivä klo {from}–{to}.",
-      "contactLegend": "Yhteystiedot",
-      "homeLegend": "Asunnon tai talon tiedot",
-      "addressLegend": "Osoite",
       "name": "Nimi",
       "phone": "Puhelinnumero",
-      "email": "Sähköposti",
       "cleaningType": "Siivouksen tyyppi",
       "types": {
         "regular": "Ylläpitosiivous",
@@ -845,27 +844,28 @@
       },
       "area": "Pinta-ala, m²",
       "areaPlaceholder": "esim. 56",
-      "rooms": "Huoneiden määrä",
-      "roomsOption": "{count, plural, one {# huone} other {# huonetta}}",
-      "roomsMore": "5 huonetta tai enemmän",
       "preferredDate": "Toivottu päivä",
       "postalCode": "Postinumero",
-      "city": "Postitoimipaikka",
-      "cityHint": "Täytetään postinumeron mukaan. Voit korjata sen.",
-      "cityUnknown": "Emme tunnistaneet postinumeroa. Kirjoita postitoimipaikka itse.",
-      "street": "Katuosoite",
-      "streetPlaceholder": "Esimerkkikatu 1 A 2",
       "notes": "Lisätiedot",
       "notesPlaceholder": "Lemmikit, ikkunat, parveke, erityistoiveet…",
       "submit": "Jätä soittopyyntö",
-      "success": "Kiitos! Saimme soittopyyntösi ja soitamme sinulle pian."
+      "success": "Kiitos! Saimme soittopyyntösi ja soitamme sinulle pian.",
+      "more": "Lisää tietoja (valinnainen)",
+      "postalHint": "Valinnainen: näemme paikkakuntasi jo ennen soittoa.",
+      "cityFound": "Postitoimipaikka: {city}",
+      "postalUnknown": "Emme tunnistaneet postinumeroa. Sovitaan osoite puhelimessa.",
+      "estimateTitle": "Suuntaa antava hinta",
+      "estimate": "noin {hours} h työtä · noin {price}",
+      "estimateNote": "Laskettu tuntihinnalla {rate} (sis. alv). Tarkan hinnan kerromme puhelimessa työn määrän mukaan.",
+      "estimateEmpty": "Kirjoita pinta-ala, niin näet suuntaa antavan hinnan.",
+      "estimateOther": "Kerromme hinnan puhelimessa, kun tiedämme, mitä tarvitset."
     },
     "faq": {
       "title": "Usein kysyttyä",
       "items": [
         {
           "q": "Paljonko kotisiivous maksaa?",
-          "a": "Hinta riippuu asunnon tai talon koosta, siivouksen tyypistä ja kodin kunnosta. Jätä soittopyyntö, niin kerromme hinnan puhelimessa ennen kuin sovimme ajan."
+          "a": "Siivous laskutetaan tuntihinnalla {rate} (sis. alv). Loppusumma riippuu kodin koosta, siivouksen tyypistä ja kodin kunnosta: esimerkiksi enintään 40 m²:n asunnon ylläpitosiivous maksaa noin {example}. Tarkan hinnan kerromme puhelimessa ennen kuin sovimme ajan."
         },
         {
           "q": "Millä alueella siivoatte?",
@@ -917,6 +917,49 @@
       "pct": "−{pct} %",
       "title": "Alennus ensimmäisestä siivouksesta",
       "note": "Huomioimme alennuksen, kun kerromme hinnan puhelimessa"
+    },
+    "prices": {
+      "eyebrow": "Hinnat",
+      "title": "Paljonko kotisiivous maksaa?",
+      "lead": "Siivous laskutetaan tuntihinnalla. Alla on suuntaa antavat hinnat pinta-alan mukaan. Tarkan hinnan kerromme puhelimessa ennen siivousta: se riippuu työn määrästä ja kodin kunnosta.",
+      "rateLabel": "/ tunti, sis. alv",
+      "tableCaption": "Suuntaa antavat hinnat pinta-alan mukaan",
+      "colArea": "Pinta-ala",
+      "rowArea": "enintään {area} m²",
+      "cell": "noin {price}",
+      "hours": "noin {hours} h",
+      "note": "Näin arvio lasketaan: pinta-ala ja siivouksen tyyppi → arvioitu työaika × {rate}. Ensimmäisestä siivouksesta saat {pct} % alennuksen.",
+      "cta": "Pyydä tarkka hinta"
+    },
+    "why": {
+      "title": "Miksi Puro",
+      "items": [
+        {
+          "title": "Tyytyväisyystakuu",
+          "text": "Jos jotain jäi siivoamatta, kerro meille — tulemme korjaamaan sen veloituksetta."
+        },
+        {
+          "title": "Omat välineet ja pesuaineet",
+          "text": "Tuomme kaiken mukanamme: ammattipesuaineet, jotka ovat turvallisia lapsille ja lemmikeille."
+        },
+        {
+          "title": "Joka päivä {from}–{to}",
+          "text": "Siivoamme myös iltaisin ja viikonloppuisin. Sovimme ajan sinun aikataulusi mukaan."
+        },
+        {
+          "title": "Selkeä hinta",
+          "text": "Tuntihinta {rate}, sis. alv. Tarkan hinnan kerromme puhelimessa ennen siivousta."
+        }
+      ]
+    },
+    "upholstery": {
+      "eyebrow": "Siivouksen yhteydessä",
+      "title": "Pesemme samalla sohvan tai patjan",
+      "text": "Puro pesee myös sohvat, nojatuolit ja patjat kotonasi: syväpesu ammattipesuaineilla, jotka ovat turvallisia lapsille ja lemmikeille. Mainitse toive soittopyynnön lisätiedoissa tai varaa aika verkossa sohvanpesun sivulta.",
+      "sofa": "Sohvan pesu alk. {price}",
+      "mattress": "Patjan pesu alk. {price}",
+      "cta": "Siirry sohvanpesun sivulle",
+      "prices": "Katso hinnasto"
     }
   }
 }

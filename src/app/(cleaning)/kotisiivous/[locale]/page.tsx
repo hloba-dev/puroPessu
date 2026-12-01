@@ -4,9 +4,14 @@ import {getTranslations, setRequestLocale} from 'next-intl/server';
 import type {Locale} from '@/i18n/routing';
 import type {TitleText} from '@/content/types';
 import {CLEANING_FORM_ANCHOR, cleaningAlternates, cleaningUrl} from '@/lib/cleaning/site';
-import {getSettings} from '@/lib/data/public';
-import {shortHour} from '@/lib/format';
+import {CLEANING_EXAMPLE_AREAS, CLEANING_HOURLY_CENTS, CLEANING_NORMS, estimateCleaning} from '@/lib/cleaning/pricing';
+import {sofaFromCents} from '@/lib/booking/offers';
+import {getActiveCatalog, getGallery, getReviews, getSettings} from '@/lib/data/public';
+import {fill, formatEur, l10n, shortHour} from '@/lib/format';
+import {localizedUrl} from '@/lib/seo';
 import {BRAND, telLink} from '@/lib/site';
+import {BeforeAfter} from '@/components/BeforeAfter';
+import {ReviewsBlock} from '@/components/sections/ReviewsBlock';
 import {CleaningForm} from '@/components/cleaning/CleaningForm';
 import {CardGrid, CheckList} from '@/components/sections/blocks';
 import {Faq, type FaqItem} from '@/components/sections/Faq';
@@ -32,7 +37,7 @@ export async function generateMetadata({params}: PageProps<'/kotisiivous/[locale
   const {locale} = (await params) as {locale: Locale};
   const t = await getTranslations({locale, namespace: 'cleaning'});
   const title = t('meta.title');
-  const description = t('meta.description');
+  const description = t('meta.description', {rate: formatEur(CLEANING_HOURLY_CENTS, locale)});
   const image = {...OG_IMAGE, alt: t('hero.imageAlt')};
   return {
     title: {absolute: title},
@@ -46,8 +51,23 @@ export async function generateMetadata({params}: PageProps<'/kotisiivous/[locale
 export default async function CleaningPage({params}: PageProps<'/kotisiivous/[locale]'>) {
   const {locale} = (await params) as {locale: Locale};
   setRequestLocale(locale);
-  const [t, settings] = await Promise.all([getTranslations('cleaning'), getSettings()]);
+  const [t, settings, catalog, gallery, reviews] = await Promise.all([
+    getTranslations('cleaning'),
+    getSettings(),
+    getActiveCatalog(),
+    getGallery(),
+    getReviews()
+  ]);
   const hours = {from: shortHour(settings.openFrom), to: shortHour(settings.openTo)};
+  const rate = formatEur(CLEANING_HOURLY_CENTS, locale);
+  const num = (value: number) => new Intl.NumberFormat(locale).format(value);
+  // one set of values for every raw (non-ICU) string of the page
+  const vars = {...hours, rate, example: formatEur(estimateCleaning('regular', CLEANING_EXAMPLE_AREAS[0])!.cents, locale)};
+  const priceTypes = Object.keys(CLEANING_NORMS) as (keyof typeof CLEANING_NORMS)[];
+  // upholstery cleaning of the main site: a real before/after pair and the prices of the catalog
+  const sofaPhoto = gallery.find((g) => g.isFeatured && g.serviceSlug === 'sofas') ?? gallery.find((g) => g.isFeatured) ?? gallery[0];
+  const sofaFrom = sofaFromCents(catalog);
+  const mattressFrom = catalog.services.find((s) => s.slug === 'bed-single')?.priceCents;
 
   return (
     <>
@@ -80,7 +100,7 @@ export default async function CleaningPage({params}: PageProps<'/kotisiivous/[lo
                 <IconPhone width={18} height={18} className="text-teal-2" /> {settings.phone}
               </GlowButton>
             </div>
-            <CheckList items={t.raw('hero.points') as string[]} className="mt-8 text-base text-text" />
+            <CheckList items={(t.raw('hero.points') as string[]).map((point) => fill(point, vars))} className="mt-8 text-base text-text" />
           </div>
           <Image
             src={HERO.src}
@@ -110,7 +130,109 @@ export default async function CleaningPage({params}: PageProps<'/kotisiivous/[lo
         </div>
       </section>
 
-      <section className="section" aria-labelledby="cleaning-areas">
+      {/* indicative prices: the hourly rate and what it means for a home of a given size */}
+      <section id="hinnat" className="section scroll-mt-24" aria-labelledby="cleaning-prices">
+        <div className="container-x grid gap-10 lg:grid-cols-[0.8fr_1.2fr] lg:items-start">
+          <div className="min-w-0">
+            <SectionHeader id="cleaning-prices" eyebrow={t('prices.eyebrow')} title={t('prices.title')} lead={t('prices.lead')} />
+            <p className="mt-7 flex flex-wrap items-baseline gap-x-3 gap-y-1" data-cleaning-rate>
+              <span className="text-[44px] leading-none font-black tracking-tight text-accent">{rate}</span>
+              <span className="text-lg font-medium text-muted">{t('prices.rateLabel')}</span>
+            </p>
+            <div className="mt-7">
+              <GlowButton externalHref={`#${CLEANING_FORM_ANCHOR}`}>{t('prices.cta')}</GlowButton>
+            </div>
+          </div>
+          {/* min-w-0: the wide table scrolls inside its own box instead of stretching the column */}
+          <div className="min-w-0">
+            <div className="overflow-x-auto rounded-[20px] border border-hairline bg-surface" tabIndex={0} role="region" aria-label={t('prices.tableCaption')}>
+              <table className="w-full min-w-[520px] border-collapse text-left text-base">
+                <caption className="p-4 text-left text-lg font-semibold">{t('prices.tableCaption')}</caption>
+                <thead>
+                  <tr className="border-t border-hairline text-sm text-muted">
+                    <th scope="col" className="p-4 font-semibold">
+                      {t('prices.colArea')}
+                    </th>
+                    {priceTypes.map((type) => (
+                      <th key={type} scope="col" className="p-4 text-right font-semibold">
+                        {t(`form.types.${type}`)}
+                      </th>
+                    ))}
+                  </tr>
+                </thead>
+                <tbody>
+                  {CLEANING_EXAMPLE_AREAS.map((area) => (
+                    <tr key={area} className="border-t border-hairline">
+                      <th scope="row" className="p-4 font-medium whitespace-nowrap">
+                        {t('prices.rowArea', {area})}
+                      </th>
+                      {priceTypes.map((type) => {
+                        const estimate = estimateCleaning(type, area)!;
+                        return (
+                          <td key={type} className="p-4 text-right whitespace-nowrap">
+                            <span className="font-semibold text-teal-1">{t('prices.cell', {price: formatEur(estimate.cents, locale)})}</span>
+                            <span className="block text-sm text-muted">{t('prices.hours', {hours: num(estimate.hours)})}</span>
+                          </td>
+                        );
+                      })}
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
+            </div>
+            <p className="mt-4 text-sm text-muted">{t('prices.note', {rate, pct: FIRST_CLEANING_DISCOUNT_PCT})}</p>
+          </div>
+        </div>
+      </section>
+
+      {/* why us */}
+      <section className="section bg-surface-2" aria-labelledby="cleaning-why">
+        <div className="container-x">
+          <SectionHeader id="cleaning-why" title={t('why.title')} />
+          <div className="mt-10">
+            <CardGrid
+              items={(t.raw('why.items') as TitleText[]).map((item) => ({title: fill(item.title, vars), text: fill(item.text, vars)}))}
+              columns={4}
+            />
+          </div>
+        </div>
+      </section>
+
+      {/* upholstery cleaning in the same visit: a real before/after pair, prices and the way to the main site */}
+      {sofaPhoto && (
+        <section className="section" aria-labelledby="cleaning-upholstery">
+          <div className="container-x grid gap-10 lg:grid-cols-[0.9fr_1.1fr] lg:items-center">
+            <div className="mx-auto w-full max-w-[520px] lg:mx-0">
+              <BeforeAfter
+                before={sofaPhoto.beforeUrl}
+                after={sofaPhoto.afterUrl}
+                caption={l10n(sofaPhoto.caption, locale)}
+                sizes="(min-width: 1024px) 480px, 92vw"
+              />
+            </div>
+            <div>
+              <SectionHeader id="cleaning-upholstery" eyebrow={t('upholstery.eyebrow')} title={t('upholstery.title')} lead={t('upholstery.text')} />
+              <CheckList
+                items={[
+                  sofaFrom > 0 && t('upholstery.sofa', {price: formatEur(sofaFrom, locale)}),
+                  mattressFrom !== undefined && t('upholstery.mattress', {price: formatEur(mattressFrom, locale)})
+                ].filter((item): item is string => Boolean(item))}
+                className="mt-6 text-lg font-semibold text-text"
+              />
+              <div className="mt-7 flex flex-wrap gap-3">
+                <GlowButton externalHref={localizedUrl('/', locale)}>
+                  {t('upholstery.cta')} <IconArrow width={18} height={18} />
+                </GlowButton>
+                <GlowButton externalHref={localizedUrl('/hinnasto', locale)} variant="ghost">
+                  {t('upholstery.prices')}
+                </GlowButton>
+              </div>
+            </div>
+          </div>
+        </section>
+      )}
+
+      <section className="section bg-surface-2" aria-labelledby="cleaning-areas">
         <div className="container-x">
           <SectionHeader id="cleaning-areas" title={t('areas.title')} lead={t('areas.lead')} />
           <ul className="mt-8 flex flex-wrap gap-3">
@@ -124,7 +246,7 @@ export default async function CleaningPage({params}: PageProps<'/kotisiivous/[lo
         </div>
       </section>
 
-      <section className="section bg-surface-2" aria-labelledby="cleaning-steps">
+      <section className="section" aria-labelledby="cleaning-steps">
         <div className="container-x">
           <SectionHeader id="cleaning-steps" title={t('steps.title')} />
           <div className="mt-10">
@@ -133,7 +255,7 @@ export default async function CleaningPage({params}: PageProps<'/kotisiivous/[lo
         </div>
       </section>
 
-      <section id={CLEANING_FORM_ANCHOR} className="section scroll-mt-24" aria-labelledby="cleaning-form">
+      <section id={CLEANING_FORM_ANCHOR} className="section scroll-mt-24 bg-surface-2" aria-labelledby="cleaning-form">
         <div className="container-x max-w-3xl">
           <SectionHeader id="cleaning-form" title={t('form.title')} lead={t('form.lead', hours)} />
           <div className="mt-8">
@@ -142,11 +264,13 @@ export default async function CleaningPage({params}: PageProps<'/kotisiivous/[lo
         </div>
       </section>
 
+      <ReviewsBlock reviews={reviews} settings={settings} locale={locale} />
+
       <section className="section bg-surface-2" aria-labelledby="cleaning-faq">
         <div className="container-x max-w-4xl">
           <SectionHeader id="cleaning-faq" title={t('faq.title')} />
           <div className="mt-8">
-            <Faq items={t.raw('faq.items') as FaqItem[]} />
+            <Faq items={(t.raw('faq.items') as FaqItem[]).map((item) => ({q: item.q, a: fill(item.a, vars)}))} />
           </div>
         </div>
       </section>

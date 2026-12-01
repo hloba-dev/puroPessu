@@ -3,7 +3,9 @@ import {notFound} from 'next/navigation';
 import {NextIntlClientProvider, hasLocale, type AbstractIntlMessages} from 'next-intl';
 import {getMessages, getTranslations, setRequestLocale} from 'next-intl/server';
 import {routing} from '@/i18n/routing';
+import {CLEANING_HOURLY_CENTS} from '@/lib/cleaning/pricing';
 import {CLEANING_URL} from '@/lib/cleaning/site';
+import {formatEur} from '@/lib/format';
 import {fontFamilies, fontVariables} from '@/app/fonts';
 import {CleaningFooter} from '@/components/cleaning/CleaningFooter';
 import {CleaningHeader} from '@/components/cleaning/CleaningHeader';
@@ -32,7 +34,7 @@ export async function generateMetadata({params}: LayoutProps<'/kotisiivous/[loca
   return {
     metadataBase: new URL(CLEANING_URL),
     title: t('title'),
-    description: t('description'),
+    description: t('description', {rate: formatEur(CLEANING_HOURLY_CENTS, locale)}),
     applicationName: 'Puro',
     formatDetection: {telephone: false}
   };
@@ -46,7 +48,7 @@ export default async function CleaningLayout({children, params}: LayoutProps<'/k
   const [messages, t] = await Promise.all([getMessages(), getTranslations('common')]);
   // UI strings of the client components: the shared form pieces and the callback form
   const cleaning = messages.cleaning as AbstractIntlMessages;
-  const clientMessages = {forms: messages.forms, cleaning: {form: cleaning.form}} as AbstractIntlMessages;
+  const clientMessages = {forms: messages.forms, beforeAfter: messages.beforeAfter, cleaning: {form: cleaning.form}} as AbstractIntlMessages;
 
   return (
     <html lang={locale} className={fontVariables} style={fontFamilies} data-scroll-behavior="smooth" suppressHydrationWarning>

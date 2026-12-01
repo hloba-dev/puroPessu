@@ -88,6 +88,11 @@ describe('cleaning requests', () => {
     await expect(insert({area_m2: 0})).rejects.toThrow(/check/);
   });
 
+  it('accepts the short form: no rooms and no address', async () => {
+    const {rows} = await insert({rooms: null, street: null, postal_code: null, city: null});
+    expect(rows[0]).toEqual({status: 'new'});
+  });
+
   it('is closed to visitors and to signed-in users who are not admins', async () => {
     const as = async (role: string) => {
       await db.exec(`set role ${role}`);
@@ -99,7 +104,8 @@ describe('cleaning requests', () => {
     };
     await expect(as('anon')).rejects.toThrow(/permission denied/);
     expect(await as('authenticated')).toBe(0);
-    expect(await as('service_role')).toBe(1);
+    // the two rows stored by the tests above
+    expect(await as('service_role')).toBe(2);
   });
 });
 

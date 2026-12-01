@@ -5,6 +5,7 @@ import {getContent} from '@/content';
 import {getSettings} from '@/lib/data/public';
 import {fill, formatDate} from '@/lib/format';
 import {pageMetadata} from '@/lib/seo';
+import {realAddress, realBusinessId} from '@/lib/site';
 import {Breadcrumbs} from '@/components/sections/Breadcrumbs';
 
 export const revalidate = 300;
@@ -20,14 +21,17 @@ export default async function PrivacyPageRoute({params}: PageProps<'/[locale]/ti
   setRequestLocale(locale);
   const [{privacy: content}, settings] = await Promise.all([getContent(locale), getSettings()]);
   // controller details come from settings, never from the copy
-  const vars = {
-    company: settings.legalName,
-    yTunnus: settings.yTunnus,
-    address: `${settings.address.street}, ${settings.address.postalCode} ${settings.address.city}`,
-    email: settings.email,
-    phone: settings.phone
-  };
-  const f = (text: string) => fill(text, vars);
+  const businessId = realBusinessId(settings.yTunnus);
+  const address = realAddress(settings.address);
+  const vars = {company: settings.legalName, yTunnus: businessId ?? '', address: address ?? '', email: settings.email, phone: settings.phone};
+  // until the real business ID and address are saved in /admin, the copy simply leaves them out
+  const f = (text: string) =>
+    fill(
+      text
+        .replace(businessId ? /$^/ : /\s*\((?:Y-tunnus|business ID) \{yTunnus\}\)|, Y-tunnus \{yTunnus\}/, '')
+        .replace(address ? /$^/ : /^[^.]*\{address\}\.\s*/, ''),
+      vars
+    );
 
   return (
     <article className="page-top section">

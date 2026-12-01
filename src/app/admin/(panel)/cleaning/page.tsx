@@ -40,13 +40,14 @@ export default async function AdminCleaningPage() {
               <div>
                 <dt className="inline text-muted">Квартира: </dt>
                 <dd className="inline">
-                  {r.area_m2} м², комнат: {r.rooms}
+                  {r.area_m2} м²{r.rooms ? `, комнат: ${r.rooms}` : ''}
                 </dd>
               </div>
               <div>
                 <dt className="inline text-muted">Адрес: </dt>
                 <dd className="inline">
-                  {r.street}, {r.postal_code} {r.city}
+                  {/* the short form does not ask for the address; '00000' is the placeholder of a database without the nullable columns */}
+                  {[r.street, [r.postal_code === '00000' ? '' : r.postal_code, r.city].filter(Boolean).join(' ')].filter(Boolean).join(', ') || 'уточнить по телефону'}
                 </dd>
               </div>
               <div>

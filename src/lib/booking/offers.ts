@@ -66,6 +66,12 @@ export function bundleAddition(kind: BundleOffer['kind'], promotions: Promotions
   return {slug: kind === 'mattress-single' ? 'bed-single' : 'bed-double', qty: 1};
 }
 
+/** Cheapest sofa of the price list: the "from" price of the main service in titles and the hero (never an armchair or an ottoman). */
+export function sofaFromCents(catalog: Catalog) {
+  const prices = catalog.services.filter((s) => SOFAS.includes(s.slug) && !s.isAddon).map((s) => s.priceCents);
+  return prices.length ? Math.min(...prices) : 0;
+}
+
 export function exampleSofa(catalog: Catalog) {
   return catalog.services.find((s) => s.slug === EXAMPLE_SOFA) ?? null;
 }

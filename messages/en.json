@@ -19,7 +19,8 @@
       "fi": "Suomeksi",
       "ru": "По-русски",
       "en": "In English"
-    }
+    },
+    "bundles": "Bundles"
   },
   "common": {
     "skip": "Skip to content",
@@ -107,12 +108,12 @@
   },
   "home": {
     "metaTitle": "Sofa cleaning at home in Helsinki — from {price}, every day {from}–{to} | Puro",
-    "metaDescription": "Sofa, armchair and mattress cleaning at your home in Helsinki, Espoo and Vantaa. Every day {from}–{to}, from {price}. Child- and pet-safe professional products, 30 min of drying included.",
+    "metaDescription": "Sofa, armchair and mattress cleaning at your home in Helsinki, Espoo and Vantaa. Every day {from}–{to}. Sofa cleaning from {price}, minimum order {min}. Child- and pet-safe professional products, 30 min of drying included.",
     "hero": {
       "badge": "On site · every day {from}–{to}",
       "h1Line1": "Sofa cleaning",
       "h1Line2": "at your home",
-      "sub": "Deep cleaning for sofas, armchairs and mattresses with professional products, in Helsinki and the whole capital region. From {price} — 30 minutes of blower drying always included, no prepayment.",
+      "sub": "Deep cleaning for sofas, armchairs and mattresses with professional products, in Helsinki and the whole capital region. Sofa cleaning from {price}, minimum order {min}. 30 minutes of blower drying always included, no prepayment.",
       "cta": "Book now",
       "ctaSecondary": "See prices",
       "mockTitle": "What needs cleaning?",
@@ -132,7 +133,8 @@
         "title": "On your first order",
         "note": "Applied automatically when you book — no code needed",
         "noteShort": "Automatic, no code needed"
-      }
+      },
+      "bundle": "Sofa + mattress in one visit: <b>{price}</b> instead of <s>{old}</s>"
     },
     "benefits": {
       "title": "Why book with us",
@@ -312,7 +314,8 @@
     "eyebrow": "Reviews",
     "title": "What our customers say",
     "google": "Read reviews on Google",
-    "rating": "{rating} / 5 stars"
+    "rating": "{rating} / 5 stars",
+    "summary": "{rating} / 5 · {count, plural, one {# review} other {# reviews}}"
   },
   "forms": {
     "errors": {
@@ -756,7 +759,7 @@
   "cleaning": {
     "meta": {
       "title": "Home Cleaning in Helsinki, Espoo and Vantaa | Puro",
-      "description": "Apartment and house cleaning in Helsinki, Espoo, Vantaa, Kerava, Tuusula and Järvenpää. Leave a callback request with your home details and address, and we will call you with a price."
+      "description": "Apartment and house cleaning in Helsinki, Espoo, Vantaa, Kerava, Tuusula and Järvenpää. From {rate} per hour incl. VAT. Leave your phone number and floor area, and we will call you with an exact price."
     },
     "brand": "Home cleaning",
     "cta": "Request a call",
@@ -764,11 +767,11 @@
     "hero": {
       "badge": "Helsinki · Espoo · Vantaa · Kerava · Tuusula · Järvenpää",
       "title": "Home cleaning in the capital region",
-      "intro": "We clean apartments and houses. Tell us the size of your home and the address, and we call you back, give you a price and agree on a time that suits you.",
+      "intro": "We clean apartments and houses. Leave your phone number and the floor area, and we call you back, give you an exact price and agree on a time that suits you.",
       "points": [
         "We bring our own equipment and professional products",
         "The products are safe for children and pets",
-        "The price is agreed by phone before the cleaning"
+        "{rate} per hour incl. VAT, exact price agreed before the cleaning"
       ],
       "imageAlt": "Puro cleaners vacuuming a rug, mopping the floor and tidying shelves in a living room"
     },
@@ -815,7 +818,7 @@
       "items": [
         {
           "title": "Leave a request",
-          "text": "Fill in the form: floor area, number of rooms and the address. It takes a couple of minutes."
+          "text": "Leave your name, phone number and the floor area of your home. It takes a minute."
         },
         {
           "title": "We call you",
@@ -830,12 +833,8 @@
     "form": {
       "title": "Request a call back",
       "lead": "Fill in the details and we will call you. We call every day between {from} and {to}.",
-      "contactLegend": "Contact details",
-      "homeLegend": "About the apartment or house",
-      "addressLegend": "Address",
       "name": "Name",
       "phone": "Phone number",
-      "email": "Email",
       "cleaningType": "Type of cleaning",
       "types": {
         "regular": "Regular cleaning",
@@ -845,27 +844,28 @@
       },
       "area": "Floor area, m²",
       "areaPlaceholder": "e.g. 56",
-      "rooms": "Number of rooms",
-      "roomsOption": "{count, plural, one {# room} other {# rooms}}",
-      "roomsMore": "5 rooms or more",
       "preferredDate": "Preferred date",
       "postalCode": "Postal code",
-      "city": "City",
-      "cityHint": "Filled in from the postal code. You can correct it.",
-      "cityUnknown": "We did not recognise this postal code. Please type the city yourself.",
-      "street": "Street address",
-      "streetPlaceholder": "Esimerkkikatu 1 A 2",
       "notes": "Additional information",
       "notesPlaceholder": "Pets, windows, balcony, special wishes…",
       "submit": "Request a call",
-      "success": "Thank you! We have received your request and will call you soon."
+      "success": "Thank you! We have received your request and will call you soon.",
+      "more": "Add details (optional)",
+      "postalHint": "Optional: it tells us your town before the call.",
+      "cityFound": "City: {city}",
+      "postalUnknown": "We did not recognise this postal code. We will agree on the address by phone.",
+      "estimateTitle": "Indicative price",
+      "estimate": "about {hours} h of work · about {price}",
+      "estimateNote": "Calculated at {rate} per hour, VAT included. We give you the exact price by phone, based on the amount of work.",
+      "estimateEmpty": "Enter the floor area to see an indicative price.",
+      "estimateOther": "We give you the price by phone once we know what you need."
     },
     "faq": {
       "title": "Frequently asked questions",
       "items": [
         {
           "q": "How much does home cleaning cost?",
-          "a": "The price depends on the size of the home, the type of cleaning and the condition of the home. Leave a callback request and we will give you the price by phone before we agree on a time."
+          "a": "We charge {rate} per hour, VAT included. The total depends on the size of the home, the type of cleaning and its condition: for example, a regular clean of an apartment up to 40 m² costs about {example}. We give you the exact price by phone before we agree on a time."
         },
         {
           "q": "Which areas do you cover?",
@@ -917,6 +917,49 @@
       "pct": "−{pct} %",
       "title": "Off your first cleaning",
       "note": "Included when we give you the price by phone"
+    },
+    "prices": {
+      "eyebrow": "Prices",
+      "title": "How much does home cleaning cost?",
+      "lead": "We charge by the hour. Below are indicative prices by floor area. We give you the exact price by phone before the cleaning: it depends on the amount of work and the condition of the home.",
+      "rateLabel": "per hour, incl. VAT",
+      "tableCaption": "Indicative prices by floor area",
+      "colArea": "Floor area",
+      "rowArea": "up to {area} m²",
+      "cell": "about {price}",
+      "hours": "about {hours} h",
+      "note": "How we estimate: floor area and type of cleaning → approximate working time × {rate}. Your first cleaning is {pct}% off.",
+      "cta": "Get an exact price"
+    },
+    "why": {
+      "title": "Why Puro",
+      "items": [
+        {
+          "title": "Satisfaction guarantee",
+          "text": "If something was left uncleaned, tell us and we come back and fix it free of charge."
+        },
+        {
+          "title": "Our own equipment and products",
+          "text": "We bring everything with us: professional products that are safe for children and pets."
+        },
+        {
+          "title": "Every day {from}–{to}",
+          "text": "Evenings and weekends included. We find a time that fits your schedule."
+        },
+        {
+          "title": "A clear price",
+          "text": "{rate} per hour incl. VAT. We give you the exact price by phone before the cleaning."
+        }
+      ]
+    },
+    "upholstery": {
+      "eyebrow": "Along with the cleaning",
+      "title": "We can clean your sofa or mattress as well",
+      "text": "Puro also cleans upholstered furniture at your home: deep cleaning with professional products that are safe for children and pets. Mention it in the additional information of your request or book online on the upholstery cleaning site.",
+      "sofa": "Sofa cleaning from {price}",
+      "mattress": "Mattress cleaning from {price}",
+      "cta": "Go to the upholstery cleaning site",
+      "prices": "See prices"
     }
   }
 }
