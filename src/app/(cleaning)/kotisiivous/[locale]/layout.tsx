@@ -11,6 +11,10 @@ import {CleaningFooter} from '@/components/cleaning/CleaningFooter';
 import {CleaningHeader} from '@/components/cleaning/CleaningHeader';
 import {CleaningStickyBar} from '@/components/cleaning/CleaningStickyBar';
 import {BackToTop} from '@/components/layout/BackToTop';
+import {CookieBanner} from '@/components/layout/CookieBanner';
+import {GoogleTagManager, GoogleTagManagerNoScript} from '@/components/layout/GoogleTagManager';
+import {consentDefaultScript} from '@/lib/consent';
+import {localizedUrl} from '@/lib/seo';
 import '@/app/globals.css';
 
 /**
@@ -48,11 +52,18 @@ export default async function CleaningLayout({children, params}: LayoutProps<'/k
   const [messages, t] = await Promise.all([getMessages(), getTranslations('common')]);
   // UI strings of the client components: the shared form pieces and the callback form
   const cleaning = messages.cleaning as AbstractIntlMessages;
-  const clientMessages = {forms: messages.forms, beforeAfter: messages.beforeAfter, cleaning: {form: cleaning.form}} as AbstractIntlMessages;
+  const clientMessages = {forms: messages.forms, beforeAfter: messages.beforeAfter, cookie: messages.cookie, cleaning: {form: cleaning.form}} as AbstractIntlMessages;
 
   return (
     <html lang={locale} className={fontVariables} style={fontFamilies} data-scroll-behavior="smooth" suppressHydrationWarning>
+      {/* the same container as on the main site: Consent Mode defaults first, then Tag Manager; its tags fire
+          only by the visitor's choice in the cookie banner. Triggers tell the sites apart by Page Hostname */}
+      <head>
+        <script dangerouslySetInnerHTML={{__html: consentDefaultScript}} />
+        <GoogleTagManager />
+      </head>
       <body>
+        <GoogleTagManagerNoScript />
         <NextIntlClientProvider messages={clientMessages}>
           <a href="#content" className="skip-link">
             {t('skip')}
@@ -64,6 +75,7 @@ export default async function CleaningLayout({children, params}: LayoutProps<'/k
           <CleaningFooter locale={locale} />
           <CleaningStickyBar />
           <BackToTop label={t('backToTop')} />
+          <CookieBanner privacyUrl={localizedUrl('/tietosuoja', locale)} />
         </NextIntlClientProvider>
       </body>
     </html>

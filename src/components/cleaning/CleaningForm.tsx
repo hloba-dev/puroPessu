@@ -7,6 +7,8 @@ import {useLocale, useTranslations} from 'next-intl';
 import {sendCleaningAction} from '@/app/actions/forms';
 import type {Locale} from '@/i18n/routing';
 import {CLEANING_HOURLY_CENTS, estimateCleaning} from '@/lib/cleaning/pricing';
+import {CLEANING_FORM_ANCHOR} from '@/lib/cleaning/site';
+import {pushDataLayer} from '@/lib/consent';
 import {CLEANING_TYPES, cleaningFields, type CleaningFields} from '@/lib/cleaning/schema';
 import {formatEur} from '@/lib/format';
 import {localizedUrl} from '@/lib/seo';
@@ -82,7 +84,15 @@ export function CleaningForm() {
   return (
     <form
       noValidate
-      onSubmit={handleSubmit((values) => form.submit((meta) => sendCleaningAction({...values, ...meta})))}
+      onSubmit={handleSubmit((values) =>
+        form.submit(async (meta) => {
+          const result = await sendCleaningAction({...values, ...meta});
+          // Tag Manager "Custom Event" trigger of the lead conversion: pushed only once the server has
+          // stored the request, never on a click or a failed validation
+          if (result.ok) pushDataLayer('form_submit_success', {form_name: CLEANING_FORM_ANCHOR, cleaning_type: values.cleaningType});
+          return result;
+        })
+      )}
       className="glass space-y-7 p-6 sm:p-9"
     >
       <div className="grid gap-5 sm:grid-cols-2">

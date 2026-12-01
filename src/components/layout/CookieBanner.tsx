@@ -5,7 +5,8 @@ import {useTranslations} from 'next-intl';
 import {Link} from '@/i18n/navigation';
 import {CONSENT_OPEN_EVENT, readConsent, saveConsent} from '@/lib/consent';
 
-export function CookieBanner() {
+/** `privacyUrl`: absolute URL of the privacy policy for a site without that page of its own (the cleaning subdomain). */
+export function CookieBanner({privacyUrl}: {privacyUrl?: string} = {}) {
   const t = useTranslations('cookie');
   // Rendered open on the server so first-time visitors get it in the very first paint (no late pop-in).
   // For returning visitors CSS hides it before paint (html[data-consent="set"]) and the effect unmounts it.
@@ -55,9 +56,15 @@ export function CookieBanner() {
       </h2>
       <p className="mt-2 text-sm text-muted">
         {t('text')}{' '}
-        <Link href="/tietosuoja" className="link py-2">
-          {t('more')}
-        </Link>
+        {privacyUrl ? (
+          <a href={privacyUrl} className="link py-2" target="_blank" rel="noopener">
+            {t('more')}
+          </a>
+        ) : (
+          <Link href="/tietosuoja" className="link py-2">
+            {t('more')}
+          </Link>
+        )}
       </p>
 
       {details && (

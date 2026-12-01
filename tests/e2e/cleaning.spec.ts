@@ -1,4 +1,5 @@
 import {expect, test} from '@playwright/test';
+import {dismissCookies} from './helpers';
 
 /**
  * The home cleaning site shares the app with the main site and is told apart by the host:
@@ -26,7 +27,11 @@ test('the cleaning site answers only on its own host', async ({request}) => {
 });
 
 test('the page shows the hourly rate, indicative prices and the way to upholstery cleaning', async ({page}) => {
+  // a first-time visitor is asked about cookies here too: the site carries the same Tag Manager container
   await page.goto(CLEANING);
+  await expect(page.locator('[data-cookie-banner]')).toBeVisible();
+  await page.getByRole('button', {name: 'Vain välttämättömät'}).click();
+  await expect(page.locator('[data-cookie-banner]')).toHaveCount(0);
   await expect(page.locator('[data-cleaning-rate]')).toContainText('48,20');
   // 40 m² of regular cleaning: 2 h at the hourly rate
   const prices = page.getByRole('table');
@@ -41,13 +46,19 @@ test('a visitor leaves a callback request with four fields and sees the indicati
   // own address for the rate limit
   const context = await browser.newContext({extraHTTPHeaders: {'x-forwarded-for': '203.0.113.71'}});
   const page = await context.newPage();
+  await dismissCookies(page);
   await page.goto(CLEANING);
   await expect(page.getByRole('heading', {level: 1})).toContainText('Kotisiivous');
   await expect(page.locator('link[rel="canonical"]')).toHaveAttribute('href', 'https://kotisiivous.puropesu.fi');
 
+  const leadEvents = () =>
+    page.evaluate(() => ((window as unknown as {dataLayer?: {event?: string; form_name?: string}[]}).dataLayer ?? []).filter((e) => e.event === 'form_submit_success'));
+
   const form = page.locator('form');
   await form.getByRole('button', {name: 'Jätä soittopyyntö'}).click();
   await expect(form.getByText('Täytä tämä kenttä.').first()).toBeVisible();
+  // a form that did not pass validation is not a lead
+  expect(await leadEvents()).toHaveLength(0);
 
   await form.getByLabel('Nimi').fill('Testi Asiakas');
   await form.getByLabel('Puhelinnumero').fill('040 123 4567');
@@ -70,5 +81,7 @@ test('a visitor leaves a callback request with four fields and sees the indicati
   await form.getByRole('checkbox').check();
   await form.getByRole('button', {name: 'Jätä soittopyyntö'}).click();
   await expect(page.getByRole('status')).toContainText('Saimme soittopyyntösi');
+  // the conversion event for Tag Manager: once, after the server accepted the request
+  expect(await leadEvents()).toEqual([expect.objectContaining({form_name: 'soittopyynto', cleaning_type: 'move_out'})]);
   await context.close();
 });

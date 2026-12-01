@@ -6,6 +6,7 @@ import {shortHour} from '@/lib/format';
 import {localizedUrl} from '@/lib/seo';
 import {realAddress, realBusinessId, telLink, waLink} from '@/lib/site';
 import {IconArrow, IconClock, IconMail, IconPhone, IconWhatsApp} from '@/components/ui/icons';
+import {CookieSettingsButton} from '@/components/layout/CookieBanner';
 
 /** Footer of the cleaning site: contacts and the way to the main site (upholstery cleaning, privacy policy). */
 export async function CleaningFooter({locale}: {locale: Locale}) {
@@ -96,9 +97,16 @@ export async function CleaningFooter({locale}: {locale: Locale}) {
           <p>
             © {new Date().getFullYear()} {settings.legalName}
           </p>
-          <a href={localizedUrl('/tietosuoja', locale)} className="inline-flex min-h-11 items-center hover:text-text min-[701px]:min-h-0">
-            {tf('links.privacy')}
-          </a>
+          <ul className="flex flex-wrap gap-x-6 gap-y-1">
+            <li>
+              <a href={localizedUrl('/tietosuoja', locale)} className="inline-flex min-h-11 items-center hover:text-text min-[701px]:min-h-0">
+                {tf('links.privacy')}
+              </a>
+            </li>
+            <li>
+              <CookieSettingsButton className="inline-flex min-h-11 items-center hover:text-text min-[701px]:min-h-0">{tf('cookieSettings')}</CookieSettingsButton>
+            </li>
+          </ul>
         </div>
       </div>
     </footer>
