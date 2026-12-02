@@ -50,3 +50,16 @@ export function formatDate(iso: string, locale: Locale, options?: Intl.DateTimeF
     ...(options ?? {day: 'numeric', month: 'long', year: 'numeric'})
   }).format(new Date(iso));
 }
+
+/**
+ * Copy that mentions VAT is written as `[[vat:…]]`: the fragment is kept only once the company is
+ * registered for VAT (the switch in /admin → Настройки), otherwise it is dropped without a trace.
+ */
+export function vatText(text: string, vatRegistered: boolean) {
+  return text.replace(/\[\[vat:([\s\S]*?)\]\]/g, vatRegistered ? '$1' : '').trim();
+}
+
+/** FAQ items run through vatText; a question that is only about VAT disappears with its answer. */
+export function vatFaq<T extends {q: string; a: string}>(items: T[], vatRegistered: boolean): T[] {
+  return items.map((item) => ({...item, q: vatText(item.q, vatRegistered), a: vatText(item.a, vatRegistered)})).filter((item) => item.q !== '');
+}

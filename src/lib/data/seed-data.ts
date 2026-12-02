@@ -45,7 +45,8 @@ export const seedSettings: Settings = {
     // open question in the price sheet; until decided the customer gets the better of the two
     stackBundlesWithPercent: false
   },
-  showDeduction: false
+  showDeduction: false,
+  vatRegistered: false
 };
 
 export const seedCategories: Category[] = [

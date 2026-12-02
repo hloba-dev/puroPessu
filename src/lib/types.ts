@@ -94,6 +94,8 @@ export interface Settings {
   promotions: Promotions;
   /** show the household tax deduction section on the price list (off until the owner confirms it applies) */
   showDeduction: boolean;
+  /** the company is registered for VAT: only then the sites say that prices include VAT */
+  vatRegistered: boolean;
 }
 
 export interface GalleryItem {

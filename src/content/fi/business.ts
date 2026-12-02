@@ -53,7 +53,7 @@ export const business: BusinessPage = {
   prices: {
     title: 'Hinnat',
     lead: 'Yritysten hinnat perustuvat julkiseen hinnastoomme. Yritysalennuksista sovitaan tapauskohtaisesti määrän mukaan, ja säännöllisestä sopimuspesusta teemme erillisen tarjouksen.',
-    note: 'Tämän sivun hinnat sisältävät arvonlisäveron. Laskulla arvonlisävero näkyy eriteltynä.',
+    note: '[[vat:Tämän sivun hinnat sisältävät arvonlisäveron. Laskulla arvonlisävero näkyy eriteltynä.]]',
   },
   example: {
     title: 'Esimerkki: toimiston sopimuspesu',
@@ -91,7 +91,7 @@ export const business: BusinessPage = {
   faq: [
     {
       q: 'Voiko pesun maksaa laskulla?',
-      a: 'Kyllä. Yritysasiakkaat maksavat laskulla, ja maksuehto sovitaan tarjouksen yhteydessä. Arvonlisävero näkyy laskulla eriteltynä.',
+      a: 'Kyllä. Yritysasiakkaat maksavat laskulla, ja maksuehto sovitaan tarjouksen yhteydessä.[[vat: Arvonlisävero näkyy laskulla eriteltynä.]]',
     },
     {
       q: 'Voitteko tulla aukioloaikojen ulkopuolella?',

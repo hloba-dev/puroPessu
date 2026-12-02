@@ -53,7 +53,7 @@ export const business: BusinessPage = {
   prices: {
     title: 'Prices',
     lead: 'Business prices follow our public price list. For larger quantities and regular contract cleaning, a business discount is agreed individually based on volume.',
-    note: 'Prices on this page include VAT. Invoices show VAT as a separate line.',
+    note: '[[vat:Prices on this page include VAT. Invoices show VAT as a separate line.]]',
   },
   example: {
     title: 'Example: contract cleaning for an office',
@@ -91,7 +91,7 @@ export const business: BusinessPage = {
   faq: [
     {
       q: 'Can we pay by invoice?',
-      a: 'Yes. Business customers pay by invoice, and the payment term is agreed with the quote. VAT is shown separately on the invoice.',
+      a: 'Yes. Business customers pay by invoice, and the payment term is agreed with the quote.[[vat: VAT is shown separately on the invoice.]]',
     },
     {
       q: 'Can you work outside our opening hours?',

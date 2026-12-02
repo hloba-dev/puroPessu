@@ -80,6 +80,17 @@ export default async function AdminSettingsPage({searchParams}: PageProps<'/admi
           </p>
         </Card>
 
+        <Card title="НДС">
+          <label className="flex items-center gap-2 text-sm">
+            <input type="checkbox" name="vat_registered" defaultChecked={s.vatRegistered} className="size-4 accent-teal-3" />
+            Компания — плательщик НДС (ALV)
+          </label>
+          <p className="mt-3 text-sm text-muted">
+            Пока отметка снята, на обоих сайтах цены показываются без слов про НДС. После включения рядом с ценами появится «с НДС»:
+            ставка уборки, страница цен, страница для бизнеса. Сами цены от отметки не меняются.
+          </p>
+        </Card>
+
         <Card title="Страница цен">
           <label className="flex items-center gap-2 text-sm">
             <input type="checkbox" name="show_deduction" defaultChecked={s.showDeduction} className="size-4 accent-teal-3" />

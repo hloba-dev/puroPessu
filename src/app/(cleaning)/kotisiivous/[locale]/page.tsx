@@ -35,9 +35,9 @@ interface CleaningTypeCard {
 
 export async function generateMetadata({params}: PageProps<'/kotisiivous/[locale]'>): Promise<Metadata> {
   const {locale} = (await params) as {locale: Locale};
-  const t = await getTranslations({locale, namespace: 'cleaning'});
+  const [t, settings] = await Promise.all([getTranslations({locale, namespace: 'cleaning'}), getSettings()]);
   const title = t('meta.title');
-  const description = t('meta.description', {rate: formatEur(CLEANING_HOURLY_CENTS, locale)});
+  const description = t('meta.description', {rate: formatEur(CLEANING_HOURLY_CENTS, locale), vat: settings.vatRegistered ? t('vat') : ''});
   const image = {...OG_IMAGE, alt: t('hero.imageAlt')};
   return {
     title: {absolute: title},
@@ -62,7 +62,9 @@ export default async function CleaningPage({params}: PageProps<'/kotisiivous/[lo
   const rate = formatEur(CLEANING_HOURLY_CENTS, locale);
   const num = (value: number) => new Intl.NumberFormat(locale).format(value);
   // one set of values for every raw (non-ICU) string of the page
-  const vars = {...hours, rate, example: formatEur(estimateCleaning('regular', CLEANING_EXAMPLE_AREAS[0])!.cents, locale)};
+  // "incl. VAT" next to the rate only once the company is registered for VAT (/admin → Настройки)
+  const vat = settings.vatRegistered ? t('vat') : '';
+  const vars = {...hours, rate, vat, example: formatEur(estimateCleaning('regular', CLEANING_EXAMPLE_AREAS[0])!.cents, locale)};
   const priceTypes = Object.keys(CLEANING_NORMS) as (keyof typeof CLEANING_NORMS)[];
   // upholstery cleaning of the main site: a real before/after pair and the prices of the catalog
   const sofaPhoto = gallery.find((g) => g.isFeatured && g.serviceSlug === 'sofas') ?? gallery.find((g) => g.isFeatured) ?? gallery[0];
@@ -137,7 +139,7 @@ export default async function CleaningPage({params}: PageProps<'/kotisiivous/[lo
             <SectionHeader id="cleaning-prices" eyebrow={t('prices.eyebrow')} title={t('prices.title')} lead={t('prices.lead')} />
             <p className="mt-7 flex flex-wrap items-baseline gap-x-3 gap-y-1" data-cleaning-rate>
               <span className="text-[44px] leading-none font-black tracking-tight text-accent">{rate}</span>
-              <span className="text-lg font-medium text-muted">{t('prices.rateLabel')}</span>
+              <span className="text-lg font-medium text-muted">{t('prices.rateLabel', {vat})}</span>
             </p>
             <div className="mt-7">
               <GlowButton externalHref={`#${CLEANING_FORM_ANCHOR}`}>{t('prices.cta')}</GlowButton>
@@ -259,7 +261,7 @@ export default async function CleaningPage({params}: PageProps<'/kotisiivous/[lo
         <div className="container-x max-w-3xl">
           <SectionHeader id="cleaning-form" title={t('form.title')} lead={t('form.lead', hours)} />
           <div className="mt-8">
-            <CleaningForm />
+            <CleaningForm vatRegistered={settings.vatRegistered} />
           </div>
         </div>
       </section>

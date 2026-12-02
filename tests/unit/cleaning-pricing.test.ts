@@ -1,6 +1,7 @@
 import {describe, expect, it} from 'vitest';
 import {CLEANING_HOURLY_CENTS, estimateCleaning} from '@/lib/cleaning/pricing';
 import {cleaningFields} from '@/lib/cleaning/schema';
+import {vatFaq, vatText} from '@/lib/format';
 
 describe('indicative price of a home cleaning', () => {
   it('rounds the hours up to half an hour and never goes under the shortest visit', () => {
@@ -35,5 +36,20 @@ describe('callback form of the cleaning site', () => {
   it('still checks a postal code that was typed', () => {
     expect(cleaningFields.safeParse({...short, postalCode: '00100'}).success).toBe(true);
     expect(cleaningFields.safeParse({...short, postalCode: '0010'}).success).toBe(false);
+  });
+});
+
+describe('copy about VAT', () => {
+  const text = 'Hinta on lopullinen.[[vat: Hinnat sisältävät arvonlisäveron.]]';
+
+  it('is dropped until the company is registered for VAT', () => {
+    expect(vatText(text, false)).toBe('Hinta on lopullinen.');
+    expect(vatText(text, true)).toBe('Hinta on lopullinen. Hinnat sisältävät arvonlisäveron.');
+  });
+
+  it('removes a question that is only about VAT', () => {
+    const faq = [{q: 'A?', a: 'B.[[vat: C.]]'}, {q: '[[vat:VAT?]]', a: '[[vat:Yes.]]'}];
+    expect(vatFaq(faq, false)).toEqual([{q: 'A?', a: 'B.'}]);
+    expect(vatFaq(faq, true)).toHaveLength(2);
   });
 });

@@ -6,7 +6,7 @@ export const pricing: PricingPage = {
     'Puro price list for on-site sofa, armchair and mattress cleaning in Helsinki. Bundle prices and discounts, 30 min of drying included, no prepayment — pay after the work.',
   h1: 'Prices',
   intro:
-    'Everything we do is on one price list. The price you see in the booking form is the price on your invoice — no hidden extras and no surprises on the day. The first-order discount, the returning-customer discount and our bundle offers are shown in the price list and in the booking. Prices for private customers include VAT (25.5 %); companies get a quote on request.',
+    'Everything we do is on one price list. The price you see in the booking form is the price on your invoice — no hidden extras and no surprises on the day. The first-order discount, the returning-customer discount and our bundle offers are shown in the price list and in the booking.[[vat: Prices for private customers include VAT (25.5 %); companies get a quote on request.]]',
   rules: {
     title: 'How our pricing works',
     items: [
@@ -43,7 +43,7 @@ export const pricing: PricingPage = {
     items: [
       {
         title: '40 % of the labour cost',
-        text: 'The deduction is calculated on the labour cost including VAT. Materials and travel fees do not count.',
+        text: 'The deduction is calculated on the labour cost. Materials and travel fees do not count.',
       },
       {
         title: 'Up to €2,100 per person per year',
@@ -86,8 +86,8 @@ export const pricing: PricingPage = {
       a: 'Every visit takes time for travel, carrying equipment and setting up, however small the order. The minimum order covers that. Many customers combine, say, a sofa and a mattress in one visit.',
     },
     {
-      q: 'Do the prices include VAT?',
-      a: 'Yes. All prices for private customers on the price list include VAT at 25.5 %. Companies get a quote on request.',
+      q: '[[vat:Do the prices include VAT?]]',
+      a: '[[vat:Yes. All prices for private customers on the price list include VAT at 25.5 %. Companies get a quote on request.]]',
     },
     {
       q: 'Can the price change on site?',

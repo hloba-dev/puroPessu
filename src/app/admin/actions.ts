@@ -681,7 +681,8 @@ export async function saveSettings(form: FormData) {
       bundleMattressDoubleExtraCents: money(form, 'bundle_double_extra', '/admin/settings'),
       stackBundlesWithPercent: bool(form, 'promo_stack')
     },
-    showDeduction: bool(form, 'show_deduction')
+    showDeduction: bool(form, 'show_deduction'),
+    vatRegistered: bool(form, 'vat_registered')
   };
 
   const valid =

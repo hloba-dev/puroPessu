@@ -6,7 +6,7 @@ export const pricing: PricingPage = {
     'Puron hinnasto: sohvien, nojatuolien ja patjojen pesu paikan päällä pääkaupunkiseudulla. Pakettihinnat ja alennukset, 30 min kuivatus kaupan päälle, ei ennakkomaksua.',
   h1: 'Hinnasto',
   intro:
-    'Kaikki palvelumme löytyvät yhdestä hinnastosta. Sama hinta näkyy varauslomakkeessa ja myöhemmin laskulla. Ei piilokuluja eikä yllätyksiä paikan päällä. Ensitilaajan alennus, kanta-asiakasalennus ja pakettitarjoukset näkyvät hinnastossa ja varauksessa. Yksityisasiakkaiden hinnat sisältävät arvonlisäveron (ALV 25,5 %); yrityksille teemme tarjouksen pyynnöstä.',
+    'Kaikki palvelumme löytyvät yhdestä hinnastosta. Sama hinta näkyy varauslomakkeessa ja myöhemmin laskulla. Ei piilokuluja eikä yllätyksiä paikan päällä. Ensitilaajan alennus, kanta-asiakasalennus ja pakettitarjoukset näkyvät hinnastossa ja varauksessa.[[vat: Yksityisasiakkaiden hinnat sisältävät arvonlisäveron (ALV 25,5 %); yrityksille teemme tarjouksen pyynnöstä.]]',
   rules: {
     title: 'Näin hinnoittelemme',
     items: [
@@ -43,7 +43,7 @@ export const pricing: PricingPage = {
     items: [
       {
         title: '40 % työn osuudesta',
-        text: 'Vähennys lasketaan arvonlisäverollisesta työn osuudesta. Tarvikkeet ja matkakulut eivät kuulu siihen.',
+        text: 'Vähennys lasketaan työn osuudesta. Tarvikkeet ja matkakulut eivät kuulu siihen.',
       },
       {
         title: 'Enintään 2 100 € henkilöä kohden vuodessa',
@@ -86,8 +86,8 @@ export const pricing: PricingPage = {
       a: 'Jokaiseen käyntiin kuluu aikaa matkaan, laitteiden kantamiseen ja valmisteluun, oli tilaus pieni tai iso. Vähimmäistilaus kattaa nämä kulut. Moni yhdistääkin samaan käyntiin esimerkiksi sohvan ja patjan.',
     },
     {
-      q: 'Sisältävätkö hinnat arvonlisäveron?',
-      a: 'Kyllä. Kaikki hinnaston hinnat sisältävät arvonlisäveron.',
+      q: '[[vat:Sisältävätkö hinnat arvonlisäveron?]]',
+      a: '[[vat:Kyllä. Kaikki hinnaston hinnat sisältävät arvonlisäveron.]]',
     },
     {
       q: 'Voiko hinta muuttua paikan päällä?',

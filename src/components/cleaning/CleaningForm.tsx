@@ -20,8 +20,9 @@ import {FormFooter, FormSuccess, useFieldMessage, useFormSubmit} from '@/compone
  * type of cleaning and floor area; the indicative price follows the last two as they are typed.
  * Postal code, date and comment are optional and stay folded until asked for; the address is agreed on the call.
  */
-export function CleaningForm() {
+export function CleaningForm({vatRegistered = false}: {vatRegistered?: boolean}) {
   const t = useTranslations('cleaning.form');
+  const tc = useTranslations('cleaning');
   const tf = useTranslations('forms');
   const locale = useLocale() as Locale;
   const message = useFieldMessage();
@@ -127,7 +128,7 @@ export function CleaningForm() {
                 price: formatEur(estimate.cents, locale)
               })}
             </p>
-            <p className="mt-1 text-sm text-muted">{t('estimateNote', {rate})}</p>
+            <p className="mt-1 text-sm text-muted">{t('estimateNote', {rate, vat: vatRegistered ? tc('vat') : ''})}</p>
           </>
         ) : (
           <p className="mt-1 text-base text-muted">{cleaningType === 'other' ? t('estimateOther') : t('estimateEmpty')}</p>

@@ -4,7 +4,7 @@ import type {Locale} from '@/i18n/routing';
 import {getContent} from '@/content';
 import {getActiveCatalog, getSettings} from '@/lib/data/public';
 import {sofaFromCents} from '@/lib/booking/offers';
-import {fill, formatEur, l10n} from '@/lib/format';
+import {fill, formatEur, l10n, vatFaq, vatText} from '@/lib/format';
 import {offerCatalogLd} from '@/lib/jsonld';
 import {localizedUrl, pageMetadata} from '@/lib/seo';
 import {realBusinessId, waLink} from '@/lib/site';
@@ -56,7 +56,8 @@ export default async function PricingPageRoute({params}: PageProps<'/[locale]/hi
     getTranslations('promo')
   ]);
   const v = vars(catalog, settings, locale);
-  const f = (text: string) => fill(text, v);
+  // sentences about VAT appear only once the company is registered for it (/admin → Настройки)
+  const f = (text: string) => fill(vatText(text, settings.vatRegistered), v);
 
   const groups = catalog.categories.map((category) => ({
     name: l10n(category.name, locale),
@@ -149,7 +150,7 @@ export default async function PricingPageRoute({params}: PageProps<'/[locale]/hi
         <div className="container-x max-w-4xl">
           <SectionHeader id="pricing-faq" title={content.faqTitle} />
           <div className="mt-8">
-            <Faq items={content.faq.map((item) => ({q: f(item.q), a: f(item.a)}))} />
+            <Faq items={vatFaq(content.faq, settings.vatRegistered).map((item) => ({q: f(item.q), a: f(item.a)}))} />
           </div>
         </div>
       </section>

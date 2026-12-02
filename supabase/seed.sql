@@ -87,7 +87,8 @@ insert into public.settings (key, value) values
   ('booking_horizon_days', '60'::jsonb),
   ('timezone', '"Europe/Helsinki"'::jsonb),
   ('promotions', '{"firstOrderPct":10,"repeatOrderPct":5,"multiItemPct":5,"multiItemMin":3,"bundleChairsCount":4,"bundleChairsExtraCents":3000,"bundleMattressSingleExtraCents":5000,"bundleMattressDoubleExtraCents":7500,"stackBundlesWithPercent":false}'::jsonb),
-  ('show_deduction', 'false'::jsonb)
+  ('show_deduction', 'false'::jsonb),
+  ('vat_registered', 'false'::jsonb)
 on conflict (key) do nothing;
 
 -- one cleaner by default; add more in /admin to open parallel slots

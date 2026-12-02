@@ -25,7 +25,8 @@ const SETTING_KEYS: Record<keyof Settings, string> = {
   bookingHorizonDays: 'booking_horizon_days',
   timezone: 'timezone',
   promotions: 'promotions',
-  showDeduction: 'show_deduction'
+  showDeduction: 'show_deduction',
+  vatRegistered: 'vat_registered'
 };
 
 export function settingsToRows(settings: Settings) {

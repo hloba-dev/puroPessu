@@ -2,8 +2,8 @@ import type {Metadata} from 'next';
 import {getTranslations, setRequestLocale} from 'next-intl/server';
 import type {Locale} from '@/i18n/routing';
 import {getContent} from '@/content';
-import {getActiveCatalog} from '@/lib/data/public';
-import {fill, formatEur} from '@/lib/format';
+import {getActiveCatalog, getSettings} from '@/lib/data/public';
+import {fill, formatEur, vatFaq, vatText} from '@/lib/format';
 import {pageMetadata} from '@/lib/seo';
 import {QuoteForm} from '@/components/forms/QuoteForm';
 import {CardGrid, CheckList, Paragraphs} from '@/components/sections/blocks';
@@ -30,7 +30,9 @@ export async function generateMetadata({params}: PageProps<'/[locale]/yrityksill
 export default async function BusinessPageRoute({params}: PageProps<'/[locale]/yrityksille'>) {
   const {locale} = (await params) as {locale: Locale};
   setRequestLocale(locale);
-  const [{business: content}, catalog, tp] = await Promise.all([getContent(locale), getActiveCatalog(), getTranslations('pages')]);
+  const [{business: content}, catalog, tp, settings] = await Promise.all([getContent(locale), getActiveCatalog(), getTranslations('pages'), getSettings()]);
+  // the note and the sentences about VAT are shown only once the company is registered for it
+  const vatNote = vatText(content.prices.note, settings.vatRegistered);
 
   const bySlug = new Map(catalog.services.map((s) => [s.slug, s]));
   const examples = PRICE_EXAMPLES.map((slug) => bySlug.get(slug)).filter((s) => s !== undefined);
@@ -81,7 +83,7 @@ export default async function BusinessPageRoute({params}: PageProps<'/[locale]/y
             <div className="mt-6">
               <PriceRows services={examples} locale={locale} bookable={false} />
             </div>
-            <p className="mt-5 text-base text-muted">{content.prices.note}</p>
+            {vatNote && <p className="mt-5 text-base text-muted">{vatNote}</p>}
           </div>
           {exampleVars && (
             <aside className="paper h-fit p-7 sm:p-9">
@@ -121,7 +123,7 @@ export default async function BusinessPageRoute({params}: PageProps<'/[locale]/y
         <div className="container-x max-w-4xl">
           <SectionHeader id="b2b-faq" title={content.faqTitle} />
           <div className="mt-8">
-            <Faq items={content.faq} />
+            <Faq items={vatFaq(content.faq, settings.vatRegistered)} />
           </div>
         </div>
       </section>

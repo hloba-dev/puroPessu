@@ -759,7 +759,7 @@
   "cleaning": {
     "meta": {
       "title": "Home Cleaning in Helsinki, Espoo and Vantaa | Puro",
-      "description": "Apartment and house cleaning in Helsinki, Espoo, Vantaa, Kerava, Tuusula and Järvenpää. From {rate} per hour incl. VAT. Leave your phone number and floor area, and we will call you with an exact price."
+      "description": "Apartment and house cleaning in Helsinki, Espoo, Vantaa, Kerava, Tuusula and Järvenpää. From {rate} per hour{vat}. Leave your phone number and floor area, and we will call you with an exact price."
     },
     "brand": "Home cleaning",
     "cta": "Request a call",
@@ -771,7 +771,7 @@
       "points": [
         "We bring our own equipment and professional products",
         "The products are safe for children and pets",
-        "{rate} per hour incl. VAT, exact price agreed before the cleaning"
+        "{rate} per hour{vat}, exact price agreed before the cleaning"
       ],
       "imageAlt": "Puro cleaners vacuuming a rug, mopping the floor and tidying shelves in a living room"
     },
@@ -856,7 +856,7 @@
       "postalUnknown": "We did not recognise this postal code. We will agree on the address by phone.",
       "estimateTitle": "Indicative price",
       "estimate": "about {hours} h of work · about {price}",
-      "estimateNote": "Calculated at {rate} per hour, VAT included. We give you the exact price by phone, based on the amount of work.",
+      "estimateNote": "Calculated at {rate} per hour{vat}. We give you the exact price by phone, based on the amount of work.",
       "estimateEmpty": "Enter the floor area to see an indicative price.",
       "estimateOther": "We give you the price by phone once we know what you need."
     },
@@ -865,7 +865,7 @@
       "items": [
         {
           "q": "How much does home cleaning cost?",
-          "a": "We charge {rate} per hour, VAT included. The total depends on the size of the home, the type of cleaning and its condition: for example, a regular clean of an apartment up to 40 m² costs about {example}. We give you the exact price by phone before we agree on a time."
+          "a": "We charge {rate} per hour{vat}. The total depends on the size of the home, the type of cleaning and its condition: for example, a regular clean of an apartment up to 40 m² costs about {example}. We give you the exact price by phone before we agree on a time."
         },
         {
           "q": "Which areas do you cover?",
@@ -922,7 +922,7 @@
       "eyebrow": "Prices",
       "title": "How much does home cleaning cost?",
       "lead": "We charge by the hour. Below are indicative prices by floor area. We give you the exact price by phone before the cleaning: it depends on the amount of work and the condition of the home.",
-      "rateLabel": "per hour, incl. VAT",
+      "rateLabel": "per hour{vat}",
       "tableCaption": "Indicative prices by floor area",
       "colArea": "Floor area",
       "rowArea": "up to {area} m²",
@@ -948,7 +948,7 @@
         },
         {
           "title": "A clear price",
-          "text": "{rate} per hour incl. VAT. We give you the exact price by phone before the cleaning."
+          "text": "{rate} per hour{vat}. We give you the exact price by phone before the cleaning."
         }
       ]
     },
@@ -960,6 +960,7 @@
       "mattress": "Mattress cleaning from {price}",
       "cta": "Go to the upholstery cleaning site",
       "prices": "See prices"
-    }
+    },
+    "vat": " incl. VAT"
   }
 }

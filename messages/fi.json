@@ -759,7 +759,7 @@
   "cleaning": {
     "meta": {
       "title": "Kotisiivous Helsingissä, Espoossa ja Vantaalla | Puro",
-      "description": "Asuntojen ja omakotitalojen siivous: Helsinki, Espoo, Vantaa, Kerava, Tuusula ja Järvenpää. Alk. {rate} / tunti, sis. alv. Jätä soittopyyntö — soitamme ja kerromme tarkan hinnan."
+      "description": "Asuntojen ja omakotitalojen siivous: Helsinki, Espoo, Vantaa, Kerava, Tuusula ja Järvenpää. Alk. {rate} / tunti{vat}. Jätä soittopyyntö — soitamme ja kerromme tarkan hinnan."
     },
     "brand": "Kotisiivous",
     "cta": "Jätä soittopyyntö",
@@ -771,7 +771,7 @@
       "points": [
         "Omat välineet ja ammattipesuaineet mukana",
         "Pesuaineet ovat turvallisia lapsille ja lemmikeille",
-        "{rate} / tunti, sis. alv — tarkka hinta sovitaan ennen siivousta"
+        "{rate} / tunti{vat} — tarkka hinta sovitaan ennen siivousta"
       ],
       "imageAlt": "Puron siivoojat imuroivat mattoa, pesevät lattiaa ja järjestävät hyllyä olohuoneessa"
     },
@@ -856,7 +856,7 @@
       "postalUnknown": "Emme tunnistaneet postinumeroa. Sovitaan osoite puhelimessa.",
       "estimateTitle": "Suuntaa antava hinta",
       "estimate": "noin {hours} h työtä · noin {price}",
-      "estimateNote": "Laskettu tuntihinnalla {rate} (sis. alv). Tarkan hinnan kerromme puhelimessa työn määrän mukaan.",
+      "estimateNote": "Laskettu tuntihinnalla {rate}{vat}. Tarkan hinnan kerromme puhelimessa työn määrän mukaan.",
       "estimateEmpty": "Kirjoita pinta-ala, niin näet suuntaa antavan hinnan.",
       "estimateOther": "Kerromme hinnan puhelimessa, kun tiedämme, mitä tarvitset."
     },
@@ -865,7 +865,7 @@
       "items": [
         {
           "q": "Paljonko kotisiivous maksaa?",
-          "a": "Siivous laskutetaan tuntihinnalla {rate} (sis. alv). Loppusumma riippuu kodin koosta, siivouksen tyypistä ja kodin kunnosta: esimerkiksi enintään 40 m²:n asunnon ylläpitosiivous maksaa noin {example}. Tarkan hinnan kerromme puhelimessa ennen kuin sovimme ajan."
+          "a": "Siivous laskutetaan tuntihinnalla {rate}{vat}. Loppusumma riippuu kodin koosta, siivouksen tyypistä ja kodin kunnosta: esimerkiksi enintään 40 m²:n asunnon ylläpitosiivous maksaa noin {example}. Tarkan hinnan kerromme puhelimessa ennen kuin sovimme ajan."
         },
         {
           "q": "Millä alueella siivoatte?",
@@ -922,7 +922,7 @@
       "eyebrow": "Hinnat",
       "title": "Paljonko kotisiivous maksaa?",
       "lead": "Siivous laskutetaan tuntihinnalla. Alla on suuntaa antavat hinnat pinta-alan mukaan. Tarkan hinnan kerromme puhelimessa ennen siivousta: se riippuu työn määrästä ja kodin kunnosta.",
-      "rateLabel": "/ tunti, sis. alv",
+      "rateLabel": "/ tunti{vat}",
       "tableCaption": "Suuntaa antavat hinnat pinta-alan mukaan",
       "colArea": "Pinta-ala",
       "rowArea": "enintään {area} m²",
@@ -948,7 +948,7 @@
         },
         {
           "title": "Selkeä hinta",
-          "text": "Tuntihinta {rate}, sis. alv. Tarkan hinnan kerromme puhelimessa ennen siivousta."
+          "text": "Tuntihinta {rate}{vat}. Tarkan hinnan kerromme puhelimessa ennen siivousta."
         }
       ]
     },
@@ -960,6 +960,7 @@
       "mattress": "Patjan pesu alk. {price}",
       "cta": "Siirry sohvanpesun sivulle",
       "prices": "Katso hinnasto"
-    }
+    },
+    "vat": ", sis. alv"
   }
 }

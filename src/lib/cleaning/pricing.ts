@@ -6,7 +6,7 @@ import type {CleaningType} from './schema';
  * example table and the estimate in the form) is derived from the numbers in this file.
  */
 
-/** Hourly rate, VAT included. */
+/** Hourly rate as shown to the customer; "incl. VAT" is added next to it once the company is registered for VAT (/admin). */
 export const CLEANING_HOURLY_CENTS = 4820;
 
 /** How much one hour of work covers and the shortest visit, per type of cleaning. */
