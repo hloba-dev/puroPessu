@@ -1,6 +1,7 @@
 import Link from 'next/link';
 import {requireAdmin} from '@/lib/admin/auth';
 import {addDays, utcToZoned, zonedToUtc} from '@/lib/booking/tz';
+import {CLEANING_TYPE_RU} from '@/lib/cleaning/bookings';
 import {getSettings} from '@/lib/data/public';
 import {bookingHref} from '@/components/admin/bookings';
 import {AdminPage, Card, StatusBadge, adminBtnPrimary, eur, fmtDateTime} from '@/components/admin/ui';
@@ -18,7 +19,7 @@ export default async function AdminDashboard() {
   const count = (table: 'quote_requests' | 'contact_messages' | 'data_deletion_requests' | 'cleaning_requests') =>
     supabase.from(table).select('id', {count: 'exact', head: true}).eq('status', 'new');
 
-  const [week, pending, quotes, messages, deletions, cleaning, giftCards] = await Promise.all([
+  const [week, pending, quotes, messages, deletions, cleaning, giftCards, cleaningWeek, workers] = await Promise.all([
     supabase
       .from('bookings')
       .select('id, ref_code, name, phone, city, starts_at, status, total_cents')
@@ -31,8 +32,19 @@ export default async function AdminDashboard() {
     count('contact_messages'),
     count('data_deletion_requests'),
     count('cleaning_requests'),
-    supabase.from('gift_cards').select('id', {count: 'exact', head: true}).eq('status', 'requested')
+    supabase.from('gift_cards').select('id', {count: 'exact', head: true}).eq('status', 'requested'),
+    // home cleaning bookings are a separate list; before their migration is run the query just comes back empty
+    supabase
+      .from('cleaning_bookings')
+      .select('id, customer_name, address, cleaning_type, starts_at, status, price_cents, assigned_to')
+      .eq('status', 'planned')
+      .gte('starts_at', dayStart)
+      .lt('starts_at', weekEnd)
+      .order('starts_at'),
+    supabase.from('staff_accounts').select('user_id, name')
   ]);
+  const cleanings = cleaningWeek.data ?? [];
+  const workerName = new Map((workers.data ?? []).map((w) => [w.user_id, w.name]));
 
   const upcoming = week.data ?? [];
   const todays = upcoming.filter((b) => b.starts_at < dayEnd);
@@ -40,6 +52,7 @@ export default async function AdminDashboard() {
     {label: 'Брони сегодня', value: todays.length, href: `/admin/bookings#day-${today}`},
     {label: 'Брони на 7 дней', value: upcoming.length, href: '/admin/bookings?view=list'},
     {label: 'Ждут подтверждения', value: pending.count ?? 0, href: '/admin/bookings?view=list&status=pending'},
+    {label: 'Уборки на 7 дней', value: cleanings.length, href: '/admin/cleaning-bookings'},
     {label: 'Новые заявки на уборку', value: cleaning.count ?? 0, href: '/admin/cleaning'},
     {label: 'Новые B2B-запросы', value: quotes.count ?? 0, href: '/admin/quotes'},
     {label: 'Новые сообщения', value: messages.count ?? 0, href: '/admin/messages'},
@@ -84,6 +97,39 @@ export default async function AdminDashboard() {
                   </span>
                   <span className="flex items-center gap-3">
                     <span className="font-semibold">{eur(b.total_cents)}</span>
+                    <StatusBadge status={b.status} />
+                  </span>
+                </Link>
+              </li>
+            ))}
+          </ul>
+        )}
+      </Card>
+
+      <Card title="Уборки: ближайшие 7 дней" className="mt-6">
+        {cleanings.length === 0 ? (
+          <p className="text-muted">
+            Запланированных уборок нет.{' '}
+            <Link href="/admin/cleaning-bookings/new" className="link">
+              Создать бронь уборки
+            </Link>
+          </p>
+        ) : (
+          <ul className="divide-y divide-hairline">
+            {cleanings.map((b) => (
+              <li key={b.id}>
+                <Link href="/admin/cleaning-bookings" className="-mx-2 flex flex-wrap items-center justify-between gap-3 rounded-lg px-2 py-3 hover:bg-text/6">
+                  <span>
+                    <span className="block font-semibold">{fmtDateTime(b.starts_at)}</span>
+                    <span className="block text-sm text-muted">
+                      {[b.customer_name, CLEANING_TYPE_RU[b.cleaning_type], b.address].filter(Boolean).join(' · ')}
+                    </span>
+                  </span>
+                  <span className="flex items-center gap-3">
+                    <span className={b.assigned_to ? 'text-sm text-muted' : 'text-sm font-semibold text-warn'}>
+                      {b.assigned_to ? (workerName.get(b.assigned_to) ?? 'удалённый аккаунт') : 'работник не назначен'}
+                    </span>
+                    {b.price_cents !== null && <span className="font-semibold">{eur(b.price_cents)}</span>}
                     <StatusBadge status={b.status} />
                   </span>
                 </Link>

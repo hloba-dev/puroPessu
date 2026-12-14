@@ -1,20 +1,23 @@
 import Link from 'next/link';
+import {updateOwnCleaningBooking} from '@/app/staff/actions';
 import {addDays, utcToZoned, zonedToUtc} from '@/lib/booking/tz';
-import {CLEANING_TYPE_RU, cleaningTimes, fmtCleaningDay, groupByDay, isMissingTable} from '@/lib/cleaning/bookings';
+import {CLEANING_BOOKING_STATUSES, CLEANING_TYPE_RU, cleaningTimes, fmtCleaningDay, groupByDay, isMissingTable} from '@/lib/cleaning/bookings';
 import {getSettings} from '@/lib/data/public';
 import {waLink} from '@/lib/site';
 import {requireStaff} from '@/lib/staff/auth';
 import {fmtWorked} from '@/lib/staff/hours';
 import {createServiceClient} from '@/lib/supabase/service';
-import {StatusBadge, adminBtn} from '@/components/admin/ui';
+import {SubmitButton} from '@/components/admin/SubmitButton';
+import {STATUS_RU, StatusBadge, adminBtn, adminBtnPrimary, adminInput} from '@/components/admin/ui';
 
 export const metadata = {title: 'Уборка'};
 
 const PAST_DAYS = 30;
+const label = 'mb-1 block text-sm text-muted';
 // what a worker needs for the job: no price, no internal fields
 const COLUMNS = 'id, customer_name, phone, address, cleaning_type, area_m2, starts_at, duration_min, notes, status';
 
-/** The home cleaning bookings the owner gave to this worker. Read only. */
+/** The home cleaning bookings the owner gave to this worker. The worker can correct the time, the address, the comment and the status. */
 export default async function StaffCleaningPage({searchParams}: PageProps<'/staff/cleaning'>) {
   const {account} = await requireStaff();
   const [params, settings] = await Promise.all([searchParams, getSettings()]);
@@ -27,7 +30,7 @@ export default async function StaffCleaningPage({searchParams}: PageProps<'/staf
   let query = createServiceClient().from('cleaning_bookings').select(COLUMNS).eq('assigned_to', account.user_id);
   query = past
     ? query.gte('starts_at', dayStart(addDays(today, -PAST_DAYS))).lt('starts_at', dayStart(today)).order('starts_at', {ascending: false})
-    : query.in('status', ['planned', 'done']).gte('starts_at', dayStart(today)).order('starts_at');
+    : query.gte('starts_at', dayStart(today)).order('starts_at');
   const {data, error} = await query.limit(100);
   const bookings = data ?? [];
   const failed = error && !isMissingTable(error);
@@ -41,6 +44,16 @@ export default async function StaffCleaningPage({searchParams}: PageProps<'/staf
         </Link>
       </div>
 
+      {typeof params.error === 'string' && (
+        <p role="alert" className="mt-4 rounded-xl border border-danger-border bg-danger-soft px-4 py-3 text-danger">
+          {params.error}
+        </p>
+      )}
+      {params.saved === '1' && (
+        <p role="status" className="mt-4 rounded-xl border border-teal-3 bg-teal-soft px-4 py-3 text-teal-1">
+          Сохранено.
+        </p>
+      )}
       {failed && (
         <p role="alert" className="mt-4 rounded-xl border border-danger-border bg-danger-soft px-4 py-3 text-danger">
           Не удалось загрузить уборки. Обновите страницу.
@@ -91,6 +104,52 @@ export default async function StaffCleaningPage({searchParams}: PageProps<'/staf
                       WhatsApp
                     </a>
                   </div>
+                  <details className="mt-3 border-t border-hairline pt-3">
+                    <summary className="cursor-pointer text-[15px] font-semibold">Изменить</summary>
+                    <form action={updateOwnCleaningBooking} className="mt-3 grid gap-3 min-[480px]:grid-cols-2">
+                      <input type="hidden" name="id" value={b.id} />
+                      <label>
+                        <span className={label}>Дата</span>
+                        <input type="date" name="date" required defaultValue={cleaningTimes(b, tz).date} className={`${adminInput} min-h-11`} />
+                      </label>
+                      <label>
+                        <span className={label}>Начало</span>
+                        <input type="time" name="time" required step={300} defaultValue={cleaningTimes(b, tz).time} className={`${adminInput} min-h-11`} />
+                      </label>
+                      <label>
+                        <span className={label}>Длительность, часов</span>
+                        <input
+                          name="hours"
+                          required
+                          inputMode="decimal"
+                          pattern="[0-9]{1,2}([.,][0-9]{1,2})?"
+                          defaultValue={String(b.duration_min / 60).replace('.', ',')}
+                          className={`${adminInput} min-h-11`}
+                        />
+                      </label>
+                      <label>
+                        <span className={label}>Статус</span>
+                        <select name="status" defaultValue={b.status} className={`${adminInput} min-h-11`}>
+                          {CLEANING_BOOKING_STATUSES.map((status) => (
+                            <option key={status} value={status}>
+                              {STATUS_RU[status]}
+                            </option>
+                          ))}
+                        </select>
+                      </label>
+                      <label className="min-[480px]:col-span-2">
+                        <span className={label}>Адрес</span>
+                        <input name="address" maxLength={200} defaultValue={b.address} className={`${adminInput} min-h-11`} />
+                      </label>
+                      <label className="min-[480px]:col-span-2">
+                        <span className={label}>Комментарий</span>
+                        <textarea name="notes" maxLength={2000} defaultValue={b.notes ?? ''} className={`${adminInput} min-h-20`} />
+                      </label>
+                      <div className="min-[480px]:col-span-2">
+                        <SubmitButton className={`${adminBtnPrimary} min-h-11`}>Сохранить</SubmitButton>
+                      </div>
+                    </form>
+                  </details>
                 </li>
               ))}
             </ul>

@@ -3,7 +3,10 @@
 import {revalidatePath} from 'next/cache';
 import {redirect} from 'next/navigation';
 import {z} from 'zod';
+import {parseHm, zonedToUtc} from '@/lib/booking/tz';
+import {CLEANING_BOOKING_STATUSES} from '@/lib/cleaning/bookings';
 import {getSettings} from '@/lib/data/public';
+import {parseHours} from '@/lib/staff/hours';
 import {bookingFromRows} from '@/lib/data/store.supabase';
 import {sendBookingEmails} from '@/lib/email/booking';
 import {requireStaff, setsStatus} from '@/lib/staff/auth';
@@ -70,6 +73,43 @@ export async function setOwnBookingStatus(form: FormData) {
   }
   revalidatePath('/staff/bookings');
   revalidatePath('/admin', 'layout');
+}
+
+/**
+ * A worker corrects a cleaning booking given to them: when it is, how long it takes, the address,
+ * the comment and the status. The customer, the price and the assignment stay with the owner.
+ */
+export async function updateOwnCleaningBooking(form: FormData) {
+  const {account} = await requireStaff();
+  const back = '/staff/cleaning';
+  const text = (key: string) => String(form.get(key) ?? '').trim();
+  const date = text('date');
+  const time = text('time');
+  const durationMin = parseHours(text('hours'));
+  const status = z.enum(CLEANING_BOOKING_STATUSES).safeParse(text('status'));
+  if (!/^\d{4}-\d{2}-\d{2}$/.test(date) || !/^\d{2}:\d{2}$/.test(time) || Number.isNaN(Date.parse(`${date}T${time}:00Z`))) fail(back, 'Укажите дату и время уборки');
+  if (!durationMin || durationMin < 15) fail(back, 'Укажите длительность в часах, например 3 или 2,5');
+  if (!status.success) fail(back, 'Выберите статус');
+
+  const {timezone} = await getSettings();
+  const {data, error} = await createServiceClient()
+    .from('cleaning_bookings')
+    .update({
+      starts_at: zonedToUtc(date, parseHm(time), timezone).toISOString(),
+      duration_min: durationMin,
+      address: text('address').slice(0, 200),
+      notes: text('notes').slice(0, 2000) || null,
+      status: status.data
+    })
+    .eq('id', text('id'))
+    // only the worker's own bookings
+    .eq('assigned_to', account.user_id)
+    .select('id')
+    .maybeSingle();
+  if (error || !data) fail(back, 'Не удалось сохранить: уборка не найдена или передана другому работнику');
+  revalidatePath('/staff/cleaning');
+  revalidatePath('/admin', 'layout');
+  redirect(`${back}?saved=1`);
 }
 
 export async function staffSignOut() {
