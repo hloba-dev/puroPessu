@@ -978,6 +978,17 @@
       "cta": "Siirry sohvanpesun sivulle",
       "prices": "Katso hinnasto"
     },
-    "vat": ", sis. alv"
+    "vat": ", sis. alv",
+    "results": {
+      "eyebrow": "Ennen ja jälkeen",
+      "title": "Tältä siivouksemme näyttää",
+      "lead": "Kuvat ovat omista siivouskohteistamme: vasemmalla ennen, oikealla jälkeen.",
+      "items": [
+        "Uuni sisältä",
+        "Uunin luukun lasi",
+        "Tiskiallas ja hana",
+        "Suihkuhana"
+      ]
+    }
   }
 }

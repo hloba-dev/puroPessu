@@ -27,6 +27,8 @@ const HERO = {src: '/images/cleaning/hero.jpg', width: 1448, height: 1086};
 const OG_IMAGE = {url: '/images/cleaning/og.jpg', width: 1200, height: 630};
 /** Tax Administration page on the household deduction, the same link as on the price list of the main site. */
 const VERO_URL = 'https://www.vero.fi/henkiloasiakkaat/vahennykset/kotitalousvahennys/';
+// real jobs, cropped to the same 4:5 frame; the order matches `cleaning.results.items`
+const RESULT_PHOTOS = ['oven', 'oven-door', 'sink', 'shower'];
 const OG_LOCALE: Record<Locale, string> = {fi: 'fi_FI', ru: 'ru_RU', en: 'en_US'};
 
 interface CleaningTypeCard {
@@ -53,8 +55,9 @@ export async function generateMetadata({params}: PageProps<'/kotisiivous/[locale
 export default async function CleaningPage({params}: PageProps<'/kotisiivous/[locale]'>) {
   const {locale} = (await params) as {locale: Locale};
   setRequestLocale(locale);
-  const [t, settings, catalog, gallery, reviews, content] = await Promise.all([
+  const [t, tb, settings, catalog, gallery, reviews, content] = await Promise.all([
     getTranslations('cleaning'),
+    getTranslations('beforeAfter'),
     getSettings(),
     getActiveCatalog(),
     getGallery(),
@@ -148,8 +151,46 @@ export default async function CleaningPage({params}: PageProps<'/kotisiivous/[lo
         </div>
       </section>
 
+      {/* our own jobs. The two shots of a pair are taken from different angles, so they stand side by side
+          instead of under the draggable divider used for upholstery */}
+      <section className="section" aria-labelledby="cleaning-results" data-cleaning-results>
+        <div className="container-x">
+          <SectionHeader id="cleaning-results" eyebrow={t('results.eyebrow')} title={t('results.title')} lead={t('results.lead')} />
+          <ul className="mt-10 grid gap-5 sm:grid-cols-2 lg:gap-6">
+            {(t.raw('results.items') as string[]).map((caption, index) => (
+              <li key={caption}>
+                <figure className="glass overflow-hidden">
+                  <div className="grid grid-cols-2 gap-0.5 bg-surface">
+                    {(['before', 'after'] as const).map((side) => (
+                      <div key={side} className="relative">
+                        <Image
+                          src={`/images/cleaning/results/${RESULT_PHOTOS[index]}-${side}.jpg`}
+                          width={800}
+                          height={1000}
+                          alt={`${caption}: ${tb(side).toLowerCase()}`}
+                          sizes="(min-width: 1024px) 280px, (min-width: 640px) 24vw, 46vw"
+                          className="aspect-[4/5] w-full object-cover"
+                        />
+                        <span
+                          className={`absolute top-3 left-3 rounded-lg px-2.5 py-1 text-xs font-bold tracking-wide text-white uppercase ${
+                            side === 'before' ? 'bg-black/65' : 'bg-teal-3'
+                          }`}
+                        >
+                          {tb(side)}
+                        </span>
+                      </div>
+                    ))}
+                  </div>
+                  <figcaption className="px-5 py-4 text-[17px] font-semibold">{caption}</figcaption>
+                </figure>
+              </li>
+            ))}
+          </ul>
+        </div>
+      </section>
+
       {/* indicative prices: the hourly rate and what it means for a home of a given size */}
-      <section id="hinnat" className="section scroll-mt-24" aria-labelledby="cleaning-prices">
+      <section id="hinnat" className="section scroll-mt-24 border-t border-hairline" aria-labelledby="cleaning-prices">
         <div className="container-x grid gap-10 lg:grid-cols-[0.8fr_1.2fr] lg:items-start">
           <div className="min-w-0">
             <SectionHeader id="cleaning-prices" eyebrow={t('prices.eyebrow')} title={t('prices.title')} lead={t('prices.lead')} />
