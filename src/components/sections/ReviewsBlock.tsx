@@ -2,13 +2,24 @@ import {getTranslations} from 'next-intl/server';
 import type {Locale} from '@/i18n/routing';
 import {formatDate} from '@/lib/format';
 import type {Review, Settings} from '@/lib/types';
+import {GlowButton} from '@/components/ui/GlowButton';
 import {IconStar} from '@/components/ui/icons';
 import {SectionHeader} from './SectionHeader';
 
-/** Only real, published reviews are rendered; with none (and no Google link) the whole section is omitted. */
-export async function ReviewsBlock({reviews, settings, locale}: {reviews: Review[]; settings: Settings; locale: Locale}) {
+/** What the review section and the rating markup may show: reviews copied from Google, and only once the Google link is set in /admin. */
+export function shownReviews(reviews: Review[], settings: Settings): Review[] {
+  return settings.social.googleReviews ? reviews.filter((review) => review.source === 'google') : [];
+}
+
+/**
+ * The section exists only once the link to the company's Google reviews is saved in /admin → Настройки.
+ * It then shows the published reviews whose source is Google and the way to read and write them there;
+ * until the first one is published it asks customers for a review on Google. Reviews are never written by us.
+ */
+export async function ReviewsBlock({reviews: all, settings, locale}: {reviews: Review[]; settings: Settings; locale: Locale}) {
   const googleUrl = settings.social.googleReviews;
-  if (reviews.length === 0 && !googleUrl) return null;
+  if (!googleUrl) return null;
+  const reviews = shownReviews(all, settings);
   const t = await getTranslations('reviews');
   // reviews in the visitor's language first
   const sorted = [...reviews].sort((a, b) => Number(b.locale === locale) - Number(a.locale === locale)).slice(0, 4);
@@ -48,7 +59,22 @@ export async function ReviewsBlock({reviews, settings, locale}: {reviews: Review
             ))}
           </ul>
         )}
-        {googleUrl && (
+        {reviews.length === 0 ? (
+          <div className="glass mt-8 grid gap-6 p-6 sm:p-8 lg:grid-cols-[1fr_auto] lg:items-center" data-reviews-empty>
+            <div>
+              <p className="flex gap-1 text-star/40" aria-hidden="true">
+                {Array.from({length: 5}, (_, i) => (
+                  <IconStar key={i} width={22} height={22} />
+                ))}
+              </p>
+              <h3 className="mt-3 text-xl font-semibold">{t('emptyTitle')}</h3>
+              <p className="mt-2 max-w-[62ch] text-base text-muted">{t('emptyText')}</p>
+            </div>
+            <GlowButton externalHref={googleUrl} variant="ghost" rel="noopener" target="_blank">
+              <IconStar width={18} height={18} /> {t('leaveGoogle')}
+            </GlowButton>
+          </div>
+        ) : (
           <p className="mt-8">
             <a href={googleUrl} className="link py-2" rel="noopener" target="_blank">
               {t('google')}

@@ -14,7 +14,8 @@ export default async function AdminStaffPage({searchParams}: PageProps<'/admin/s
     return typeof value === 'string' ? value : '';
   };
 
-  const SHIFT = 'id, user_id, started_at, ended_at, paid_at';
+  // '*': the manual-hours columns come along once their migration has been run
+  const SHIFT = '*';
   const [accounts, unpaid, paid, cleaners] = await Promise.all([
     supabase.from('staff_accounts').select('*').order('created_at'),
     // everything that is still to pay, and the recent paid shifts for the payout history

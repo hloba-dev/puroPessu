@@ -95,3 +95,28 @@ describe('worker logins', () => {
     expect(staffEmail('Anna')).toBe('anna@staff.puropesu.fi');
   });
 });
+
+describe('hours added by hand', () => {
+  it('reads hours typed with a comma or a dot and refuses nonsense', async () => {
+    const {parseHours} = await import('@/lib/staff/hours');
+    expect(parseHours('3')).toBe(180);
+    expect(parseHours('1,5')).toBe(90);
+    expect(parseHours('0.25')).toBe(15);
+    for (const bad of ['', '0', '-2', '25', 'три', '1.234']) expect(parseHours(bad), bad).toBeNull();
+  });
+
+  it('places the entry on the chosen day with exactly the given length, never in the future', async () => {
+    const {manualShiftTimes} = await import('@/lib/staff/hours');
+    const now = Date.parse('2026-12-14T15:30:00Z');
+    // today: the entry ends now
+    const today = manualShiftTimes(180, '2026-12-14', now, TZ)!;
+    expect(today.endedAt).toBe('2026-12-14T15:30:00.000Z');
+    expect(shiftMinutes({started_at: today.startedAt, ended_at: today.endedAt}, now)).toBe(180);
+    // an earlier day: it stays on that local day
+    const earlier = manualShiftTimes(90, '2026-12-10', now, TZ)!;
+    expect(toLocalInput(earlier.startedAt, TZ).slice(0, 10)).toBe('2026-12-10');
+    expect(shiftMinutes({started_at: earlier.startedAt, ended_at: earlier.endedAt}, now)).toBe(90);
+    expect(manualShiftTimes(60, '2026-12-15', now, TZ)).toBeNull();
+    expect(manualShiftTimes(60, 'завтра', now, TZ)).toBeNull();
+  });
+});

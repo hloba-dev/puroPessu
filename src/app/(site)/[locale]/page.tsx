@@ -1,8 +1,12 @@
 import type {Metadata} from 'next';
+import Image from 'next/image';
 import {getTranslations, setRequestLocale} from 'next-intl/server';
 import {Link} from '@/i18n/navigation';
 import type {Locale, StaticPathname} from '@/i18n/routing';
 import {getActiveCatalog, getGallery, getReviews, getSettings} from '@/lib/data/public';
+import {getContent} from '@/content';
+import {CLEANING_HOURLY_CENTS, FIRST_CLEANING_DISCOUNT_PCT} from '@/lib/cleaning/pricing';
+import {cleaningUrl} from '@/lib/cleaning/site';
 import {getMunicipalityFees} from '@/lib/data/areas';
 import {sofaFromCents} from '@/lib/booking/offers';
 import {fill, formatEur, l10n, shortHour} from '@/lib/format';
@@ -14,7 +18,7 @@ import {Faq, type FaqItem} from '@/components/sections/Faq';
 import {GalleryGrid} from '@/components/sections/GalleryGrid';
 import {PriceRows, priceLabel} from '@/components/sections/PriceRows';
 import {BundleRows, PromoOffers} from '@/components/sections/PromoOffers';
-import {ReviewsBlock} from '@/components/sections/ReviewsBlock';
+import {ReviewsBlock, shownReviews} from '@/components/sections/ReviewsBlock';
 import {SectionHeader} from '@/components/sections/SectionHeader';
 import {SnapCarousel} from '@/components/ui/SnapCarousel';
 import {ServiceZones} from '@/components/sections/ServiceZones';
@@ -77,20 +81,25 @@ const SERVICE_CARDS: {key: string; href: StaticPathname; hash?: string; priceSlu
 const MINI_PRICE_SLUGS = ['sofa-2', 'sofa-3', 'corner', 'armchair', 'ottoman-s', 'bed-single', 'bed-double', 'chair-seat', 'chair-full'];
 const BENEFIT_ICONS = [IconClock, IconHome, IconWind, IconShield];
 const WHY_ICONS = [IconWind, IconSpray, IconLeaf, IconSparkle, IconCheck, IconShield];
+// questions of the contact page repeated on the home page after its own two: preparing, safety, payment, guarantee
+const HOME_FAQ_FROM_CONTACT = [2, 3, 7, 9];
+const CLEANING_PHOTO = {src: '/images/cleaning/hero.jpg', width: 1448, height: 1086};
 
 export default async function HomePage({params}: PageProps<'/[locale]'>) {
   const {locale} = (await params) as {locale: Locale};
   setRequestLocale(locale);
 
-  const [t, tp, tm, tc, catalog, settings, gallery, reviews] = await Promise.all([
+  const [t, tp, tm, tc, tcl, catalog, settings, gallery, reviews, content] = await Promise.all([
     getTranslations('home'),
     getTranslations('prices'),
     getTranslations('meta'),
     getTranslations('common'),
+    getTranslations('cleaning'),
     getActiveCatalog(),
     getSettings(),
     getGallery(),
-    getReviews()
+    getReviews(),
+    getContent(locale)
   ]);
 
   const hours = {from: shortHour(settings.openFrom), to: shortHour(settings.openTo)};
@@ -105,7 +114,13 @@ export default async function HomePage({params}: PageProps<'/[locale]'>) {
   const benefits = t.raw('benefits.items') as TitleText[];
   const steps = t.raw('steps.items') as TitleText[];
   const why = t.raw('why.items') as TitleText[];
-  const faq = t.raw('faq.items') as FaqItem[];
+  const faq = [
+    ...(t.raw('faq.items') as FaqItem[]),
+    ...HOME_FAQ_FROM_CONTACT.map((index) => content.contact.faq[index]).filter((item) => item !== undefined)
+  ];
+  // the first screen already shows one before/after pair: the gallery further down starts from the others
+  const heroPhoto = gallery.find((g) => g.isFeatured) ?? gallery[0];
+  const galleryItems = gallery.filter((g) => g.isFeatured && g.id !== heroPhoto?.id).slice(0, 4);
   const b2bPoints = t.raw('b2b.points') as string[];
 
   return (
@@ -178,6 +193,44 @@ export default async function HomePage({params}: PageProps<'/[locale]'>) {
         </div>
       </section>
 
+      {/* the sister site: home cleaning lives on its own subdomain */}
+      <section className="pb-14 sm:pb-20" aria-labelledby="cleaning-promo-title" data-cleaning-promo>
+        <div className="container-x">
+          <a
+            href={cleaningUrl(locale)}
+            className="glass group grid overflow-hidden transition-colors hover:border-teal-2 md:grid-cols-[0.8fr_1.2fr] md:items-stretch"
+          >
+            <Image
+              src={CLEANING_PHOTO.src}
+              width={CLEANING_PHOTO.width}
+              height={CLEANING_PHOTO.height}
+              alt={tcl('hero.imageAlt')}
+              sizes="(min-width: 768px) 440px, 100vw"
+              className="h-44 w-full object-cover md:h-full"
+            />
+            <div className="p-6 sm:p-8">
+              <p className="eyebrow">{t('cleaningPromo.eyebrow')}</p>
+              <h2 id="cleaning-promo-title" className="mt-2 text-2xl leading-tight font-bold text-balance sm:text-[28px]">
+                {t('cleaningPromo.title')}
+              </h2>
+              <p className="mt-3 max-w-[58ch] text-base text-muted">
+                {t('cleaningPromo.text', {rate: formatEur(CLEANING_HOURLY_CENTS, locale), vat: settings.vatRegistered ? tcl('vat') : ''})}
+              </p>
+              <p className="mt-5 flex flex-wrap items-center gap-x-5 gap-y-3">
+                {FIRST_CLEANING_DISCOUNT_PCT > 0 && (
+                  <span className="rounded-lg bg-accent px-3 py-1.5 text-sm font-bold text-white">
+                    {t('cleaningPromo.offer', {pct: FIRST_CLEANING_DISCOUNT_PCT})}
+                  </span>
+                )}
+                <span className="inline-flex min-h-11 items-center gap-2 font-semibold text-teal-1">
+                  {t('cleaningPromo.cta')} <IconArrow className="transition-transform group-hover:translate-x-1" />
+                </span>
+              </p>
+            </div>
+          </a>
+        </div>
+      </section>
+
       {/* how it works */}
       <section className="section bg-surface-2" aria-labelledby="steps-title">
         <div className="container-x">
@@ -237,7 +290,7 @@ export default async function HomePage({params}: PageProps<'/[locale]'>) {
         <div className="container-x">
           <SectionHeader id="gallery-title" eyebrow={t('gallery.eyebrow')} title={t('gallery.title')} lead={t('gallery.lead')} />
           <div className="mt-10">
-            <GalleryGrid items={gallery.filter((g) => g.isFeatured).slice(0, 8)} locale={locale} />
+            <GalleryGrid items={galleryItems} locale={locale} />
           </div>
         </div>
       </section>
@@ -334,7 +387,8 @@ export default async function HomePage({params}: PageProps<'/[locale]'>) {
           url: localizedUrl('/', locale),
           description: tm('defaultDescription'),
           areaServed: municipalities,
-          reviews,
+          // the rating in the markup follows what the page shows
+          reviews: shownReviews(reviews, settings),
           priceFromCents: Math.min(...bookable.map((s) => s.priceCents)),
           priceToCents: Math.max(...bookable.map((s) => s.priceCents))
         })}

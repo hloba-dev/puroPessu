@@ -52,7 +52,12 @@ export const cleaningFields = z.object({
   privacy: z.boolean().refine((accepted) => accepted, 'privacy')
 });
 
-export const cleaningRequest = cleaningFields.extend({
+/** The two-field form of the first screen: phone and floor area; the name is asked on the call. */
+export const cleaningQuickFields = cleaningFields.extend({
+  name: z.string().trim().max(80, 'tooLong')
+});
+
+export const cleaningRequest = cleaningQuickFields.extend({
   locale: z.enum(locales),
   /** honeypot */
   website: z.string().max(0)

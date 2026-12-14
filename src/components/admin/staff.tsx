@@ -1,4 +1,5 @@
 import {
+  addHours,
   createStaffAccount,
   deleteShift,
   deleteStaffAccount,
@@ -40,8 +41,10 @@ const timeOnly = new Intl.DateTimeFormat('ru-RU', {timeZone: 'Europe/Helsinki', 
 const dayOnly = new Intl.DateTimeFormat('ru-RU', {timeZone: 'Europe/Helsinki', weekday: 'short', day: 'numeric', month: 'short'});
 
 /** "пн, 30 нояб., 09:12–17:40"; a shift that ends on another day shows that day too. */
-export function fmtShift(shift: Pick<Shift, 'started_at' | 'ended_at'>) {
+export function fmtShift(shift: Pick<Shift, 'started_at' | 'ended_at' | 'is_manual' | 'note'>) {
   const start = new Date(shift.started_at);
+  // hours added by hand have a day but no real clock times
+  if (shift.is_manual) return `${dayOnly.format(new Date(shift.ended_at ?? shift.started_at))} · добавлено вручную${shift.note ? ` · ${shift.note}` : ''}`;
   if (!shift.ended_at) return `${dayOnly.format(start)}, с ${timeOnly.format(start)}`;
   const end = new Date(shift.ended_at);
   const sameDay = dayOnly.format(start) === dayOnly.format(end);
@@ -144,7 +147,8 @@ function ShiftRow({shift, userId, tz, now}: {shift: Shift; userId: string; tz: s
           </span>
         </summary>
         <div className="mt-3 flex flex-wrap items-end gap-3">
-          <form action={saveShift} className="flex flex-wrap items-end gap-3">
+          {/* hours added by hand have no from–to to correct: delete the entry and add the right amount */}
+          <form action={saveShift} className={shift.is_manual ? 'hidden' : 'flex flex-wrap items-end gap-3'}>
             <input type="hidden" name="id" value={shift.id} />
             <input type="hidden" name="user_id" value={userId} />
             <label>
@@ -267,9 +271,26 @@ export function WorkerCard({
         ) : (
           <p className="mt-2 text-sm text-muted">Невыплаченных смен нет.</p>
         )}
+        <form action={addHours} className="mt-3 flex flex-wrap items-end gap-3 border-t border-hairline pt-3">
+          <input type="hidden" name="user_id" value={worker.user_id} />
+          <p className="w-full text-sm text-muted">Добавить часы без времени начала и конца</p>
+          <label>
+            <span className={label}>Часы</span>
+            <input name="hours" required inputMode="decimal" pattern="[0-9]{1,2}([.,][0-9]{1,2})?" placeholder="3 или 1,5" className={`${adminInput} w-28`} />
+          </label>
+          <label>
+            <span className={label}>День (пусто — сегодня)</span>
+            <input type="date" name="date" className={adminInput} />
+          </label>
+          <label className="min-w-40 flex-1">
+            <span className={label}>За что (необязательно)</span>
+            <input name="note" maxLength={200} placeholder="например, уборка на Mannerheimintie" className={adminInput} />
+          </label>
+          <SubmitButton className={adminBtnPrimary}>Добавить часы</SubmitButton>
+        </form>
         <form action={saveShift} className="mt-3 flex flex-wrap items-end gap-3 border-t border-hairline pt-3">
           <input type="hidden" name="user_id" value={worker.user_id} />
-          <p className="w-full text-sm text-muted">Добавить смену вручную (время по Хельсинки)</p>
+          <p className="w-full text-sm text-muted">Или добавить смену со временем начала и конца (время по Хельсинки)</p>
           <label>
             <span className={label}>Начало</span>
             <input type="datetime-local" name="started" required className={adminInput} />

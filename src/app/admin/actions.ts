@@ -13,6 +13,7 @@ import {priceCart} from '@/lib/booking/cart';
 import {manualDiscountCents, PROMO_MODES, type DiscountUnit} from '@/lib/booking/manual-discount';
 import {describePromo} from '@/lib/booking/promo-details';
 import {normalizePhone} from '@/lib/booking/schema';
+import {CLEANING_REQUEST_STATUSES} from '@/lib/cleaning/bookings';
 import {buildSlotStates, busyEnd, dayBusyRanges, type SlotState} from '@/lib/booking/slots';
 import {quoteTravel} from '@/lib/booking/travel';
 import {addDays, parseHm, toHm, utcToZoned, zonedToUtc} from '@/lib/booking/tz';
@@ -527,7 +528,8 @@ const REQUEST_TABLES = ['quote_requests', 'contact_messages', 'data_deletion_req
 export async function setRequestStatus(form: FormData) {
   const {supabase} = await requireAdmin();
   const table = z.enum(REQUEST_TABLES).parse(str(form, 'table'));
-  const status = z.enum(['new', 'in_progress', 'done']).parse(str(form, 'status'));
+  // only the cleaning requests say how the call ended; the other tables keep the three basic statuses
+  const status = (table === 'cleaning_requests' ? z.enum(CLEANING_REQUEST_STATUSES) : z.enum(['new', 'in_progress', 'done'])).parse(str(form, 'status'));
   await supabase.from(table).update({status}).eq('id', str(form, 'id'));
   revalidatePath('/admin', 'layout');
 }

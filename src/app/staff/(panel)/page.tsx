@@ -14,7 +14,7 @@ export default async function StaffClockPage({searchParams}: PageProps<'/staff'>
     // only what is not paid out yet: after a payout the worker starts from zero
     createServiceClient()
       .from('work_shifts')
-      .select('id, started_at, ended_at, paid_at')
+      .select('*')
       .eq('user_id', account.user_id)
       .is('paid_at', null)
       .order('started_at', {ascending: false})

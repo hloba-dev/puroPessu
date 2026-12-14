@@ -1,16 +1,12 @@
 import {setRequestStatus} from '@/app/admin/actions';
+import Link from 'next/link';
 import {requireAdmin} from '@/lib/admin/auth';
+import {CLEANING_REQUEST_STATUSES, CLEANING_TYPE_RU as TYPE_RU} from '@/lib/cleaning/bookings';
 import {waLink} from '@/lib/site';
-import {AdminPage, StatusBadge, StatusForm, adminBtn, fmtDate, fmtDateTime} from '@/components/admin/ui';
+import {AdminPage, StatusBadge, StatusForm, adminBtn, adminBtnPrimary, fmtDate, fmtDateTime} from '@/components/admin/ui';
 
 export const metadata = {title: 'Уборка: заявки'};
 
-const TYPE_RU: Record<string, string> = {
-  regular: 'Поддерживающая уборка',
-  deep: 'Генеральная уборка',
-  move_out: 'Уборка при переезде',
-  other: 'Другое'
-};
 
 /** Callback requests left on the home cleaning site (kotisiivous.puropesu.fi). */
 export default async function AdminCleaningPage() {
@@ -18,14 +14,22 @@ export default async function AdminCleaningPage() {
   const {data, error} = await supabase.from('cleaning_requests').select('*').order('created_at', {ascending: false}).limit(200);
 
   return (
-    <AdminPage title="Заявки на уборку (kotisiivous.puropesu.fi)" error={error?.message}>
+    <AdminPage
+      title="Заявки на уборку (kotisiivous.puropesu.fi)"
+      error={error?.message}
+      actions={
+        <Link href="/admin/cleaning-bookings" className={adminBtn}>
+          Брони уборки →
+        </Link>
+      }
+    >
       {(data ?? []).length === 0 && <p className="text-muted">Заявок пока нет.</p>}
       <ul className="space-y-4">
         {(data ?? []).map((r) => (
           <li key={r.id} className="glass p-5">
             <div className="flex flex-wrap items-start justify-between gap-3">
               <p>
-                <span className="font-semibold">{r.name}</span>
+                <span className="font-semibold">{r.name || 'Без имени'}</span>
                 <span className="block text-sm text-muted">
                   {fmtDateTime(r.created_at)} · язык: {r.locale}
                 </span>
@@ -68,7 +72,11 @@ export default async function AdminCleaningPage() {
                   {r.email}
                 </a>
               )}
-              <StatusForm action={setRequestStatus} id={r.id} status={r.status} options={['new', 'in_progress', 'done']} hidden={{table: 'cleaning_requests'}} />
+              <StatusForm action={setRequestStatus} id={r.id} status={r.status} options={[...CLEANING_REQUEST_STATUSES]} hidden={{table: 'cleaning_requests'}} />
+              {/* договорились по телефону: бронь создаётся с данными заявки, а заявка получает статус «Записан на уборку» */}
+              <Link href={`/admin/cleaning-bookings/new?request=${r.id}`} className={adminBtnPrimary}>
+                Создать бронь
+              </Link>
             </div>
           </li>
         ))}

@@ -8,7 +8,12 @@ export const dynamic = 'force-dynamic';
 
 export default async function StaffPanelLayout({children}: {children: ReactNode}) {
   const {account} = await requireStaff();
-  const tabs = [{href: '/staff', label: 'Смена'}, ...(seesBookings(account) ? [{href: '/staff/bookings', label: 'Брони'}] : [])];
+  // cleaning bookings are given to the account itself, so the tab is there for every worker
+  const tabs = [
+    {href: '/staff', label: 'Смена'},
+    ...(seesBookings(account) ? [{href: '/staff/bookings', label: 'Брони'}] : []),
+    {href: '/staff/cleaning', label: 'Уборка'}
+  ];
 
   return (
     <div className="mx-auto min-h-svh max-w-3xl px-4 pb-[calc(2.5rem+env(safe-area-inset-bottom))] sm:px-6">

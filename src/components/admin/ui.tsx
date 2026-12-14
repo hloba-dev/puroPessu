@@ -62,6 +62,10 @@ const tones: Record<string, string> = {
   done: 'bg-text/8 text-white',
   redeemed: 'bg-text/8 text-white',
   cancelled: 'bg-danger-soft text-danger',
+  planned: 'bg-teal-soft text-teal-1',
+  booked: 'bg-teal-soft text-teal-1',
+  no_answer: 'bg-warn-soft text-warn',
+  not_done: 'bg-danger-soft text-danger',
   expired: 'bg-danger-soft text-danger'
 };
 
@@ -75,7 +79,11 @@ export const STATUS_RU: Record<string, string> = {
   requested: 'Заявка',
   paid: 'Оплачен',
   redeemed: 'Использован',
-  expired: 'Истёк'
+  expired: 'Истёк',
+  planned: 'Запланирована',
+  booked: 'Записан на уборку',
+  no_answer: 'Не дозвонились',
+  not_done: 'Не состоялась'
 };
 
 export function StatusBadge({status}: {status: string}) {

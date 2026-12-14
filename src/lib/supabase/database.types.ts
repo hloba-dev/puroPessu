@@ -268,8 +268,36 @@ export type Database = {
         'staff_id' | 'can_view_bookings' | 'can_create_bookings' | 'can_set_status' | 'is_active' | 'created_at'
       >;
       work_shifts: TableDef<
-        {id: string; user_id: string; started_at: string; ended_at: string | null; paid_at: string | null; created_at: string},
-        'id' | 'started_at' | 'ended_at' | 'paid_at' | 'created_at'
+        {
+          id: string;
+          user_id: string;
+          started_at: string;
+          ended_at: string | null;
+          paid_at: string | null;
+          is_manual: boolean;
+          note: string | null;
+          created_at: string;
+        },
+        'id' | 'started_at' | 'ended_at' | 'paid_at' | 'is_manual' | 'note' | 'created_at'
+      >;
+      cleaning_bookings: TableDef<
+        {
+          id: string;
+          request_id: string | null;
+          customer_name: string;
+          phone: string;
+          address: string;
+          cleaning_type: 'regular' | 'deep' | 'move_out' | 'other';
+          area_m2: number | null;
+          starts_at: string;
+          duration_min: number;
+          price_cents: number | null;
+          notes: string | null;
+          assigned_to: string | null;
+          status: 'planned' | 'done' | 'cancelled' | 'not_done';
+          created_at: string;
+        },
+        'id' | 'request_id' | 'address' | 'cleaning_type' | 'area_m2' | 'duration_min' | 'price_cents' | 'notes' | 'assigned_to' | 'status' | 'created_at'
       >;
     };
     Views: {[_ in never]: never};
@@ -288,7 +316,7 @@ export type Database = {
       preferred_time: 'workhours' | 'evening' | 'weekend' | 'flexible';
       gift_card_status: 'requested' | 'paid' | 'redeemed' | 'expired';
       review_source: 'google' | 'site';
-      request_status: 'new' | 'in_progress' | 'done';
+      request_status: 'new' | 'in_progress' | 'done' | 'no_answer' | 'booked' | 'cancelled' | 'not_done';
     };
     CompositeTypes: {[_ in never]: never};
   };

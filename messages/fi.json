@@ -67,7 +67,8 @@
       "compare": "Vuokrapesuri vai ammattilainen?",
       "careProducts": "Hoitotuotteet",
       "privacy": "Tietosuojaseloste",
-      "dataDeletion": "Tietojen poisto"
+      "dataDeletion": "Tietojen poisto",
+      "cleaning": "Kotisiivous"
     }
   },
   "sticky": {
@@ -277,7 +278,7 @@
     },
     "faq": {
       "eyebrow": "Usein kysyttyä",
-      "title": "Kaksi yleisintä kysymystä",
+      "title": "Usein kysytyt kysymykset",
       "items": [
         {
           "q": "Kuinka kauan sohva kuivuu pesun jälkeen?",
@@ -293,6 +294,13 @@
     "cta": {
       "title": "Varaa sohvan pesu — vapaat ajat näkyvät heti",
       "text": "Varaus vie pari minuuttia. 30 min kuivatus sisältyy hintaan, ja maksat vasta pesun jälkeen."
+    },
+    "cleaningPromo": {
+      "eyebrow": "Uutta: kotisiivous",
+      "title": "Puro siivoaa myös kotisi",
+      "text": "Ylläpitosiivous, suursiivous ja muuttosiivous Helsingissä, Espoossa, Vantaalla ja lähikunnissa. {rate} / työtunti{vat} — tarkan hinnan kerromme ennen siivousta.",
+      "offer": "−{pct} % ensimmäisestä siivouksesta",
+      "cta": "Siirry kotisiivouksen sivulle"
     }
   },
   "prices": {
@@ -315,7 +323,10 @@
     "title": "Asiakkaiden kokemuksia",
     "google": "Lue arvostelut Googlessa",
     "rating": "{rating} / 5 tähteä",
-    "summary": "{rating} / 5 · {count, plural, one {# arvostelu} other {# arvostelua}}"
+    "summary": "{rating} / 5 · {count, plural, one {# arvostelu} other {# arvostelua}}",
+    "emptyTitle": "Keräämme vasta ensimmäisiä arvosteluja",
+    "emptyText": "Emme keksi arvosteluja itse: näytämme vain oikeiden asiakkaiden Google-arvostelut. Jos olemme jo käyneet luonasi, kerro, miten meni — se auttaa muita päättämään ja meitä tekemään työmme paremmin.",
+    "leaveGoogle": "Kirjoita arvostelu Googleen"
   },
   "forms": {
     "errors": {
@@ -767,17 +778,17 @@
     "hero": {
       "badge": "Helsinki · Espoo · Vantaa · Kerava · Tuusula · Järvenpää",
       "title": "Kotisiivous Helsingissä, Espoossa ja Vantaalla",
-      "intro": "Siivoamme asunnot ja omakotitalot. Jätä puhelinnumerosi ja kodin pinta-ala, niin soitamme, kerromme tarkan hinnan ja sovimme sinulle sopivan ajan.",
+      "intro": "Kerromme tarkan hinnan ennen siivousta ja tuomme välineet ja pesuaineet mukanamme. Jos jotain jäi siivoamatta, tulemme korjaamaan sen veloituksetta.",
       "points": [
         "Omat välineet ja ammattipesuaineet mukana",
         "Pesuaineet ovat turvallisia lapsille ja lemmikeille",
-        "{rate} / tunti{vat} — tarkka hinta sovitaan ennen siivousta"
+        "Ylläpitosiivous 40 m²: noin {example} ({rate} / työtunti{vat})"
       ],
       "imageAlt": "Puron siivoojat imuroivat mattoa, pesevät lattiaa ja järjestävät hyllyä olohuoneessa"
     },
     "types": {
-      "eyebrow": "Palvelut",
-      "title": "Minkä siivouksen tarvitset?",
+      "eyebrow": "Palvelut ja sisältö",
+      "title": "Minkä siivouksen tarvitset ja mitä siihen kuuluu?",
       "lead": "Valitse lomakkeessa sopivin vaihtoehto. Jos et ole varma, valitse \"Muu\" ja kerro tilanteesta omin sanoin.",
       "items": [
         {
@@ -811,7 +822,8 @@
           ]
         }
       ],
-      "note": "Siivouksen tarkka sisältö sovitaan puhelimessa kotisi mukaan."
+      "note": "Ikkunat, parveke ja muut erityistoiveet sovitaan erikseen. Siivouksen tarkka sisältö sovitaan puhelimessa kotisi mukaan.",
+      "included": "Siivoukseen kuuluu"
     },
     "steps": {
       "title": "Näin se toimii",
@@ -858,7 +870,11 @@
       "estimate": "noin {hours} h työtä · noin {price}",
       "estimateNote": "Laskettu tuntihinnalla {rate}{vat}. Tarkan hinnan kerromme puhelimessa työn määrän mukaan.",
       "estimateEmpty": "Kirjoita pinta-ala, niin näet suuntaa antavan hinnan.",
-      "estimateOther": "Kerromme hinnan puhelimessa, kun tiedämme, mitä tarvitset."
+      "estimateOther": "Kerromme hinnan puhelimessa, kun tiedämme, mitä tarvitset.",
+      "quickTitle": "Jätä numerosi — soitamme ja kerromme tarkan hinnan",
+      "quickLead": "Soitamme joka päivä klo {from}–{to}.",
+      "quickEstimate": "Arvio: noin {hours} h · noin {price}",
+      "quickMore": "Haluatko kertoa enemmän? Täytä koko lomake"
     },
     "faq": {
       "title": "Usein kysyttyä",
@@ -922,14 +938,15 @@
       "eyebrow": "Hinnat",
       "title": "Paljonko kotisiivous maksaa?",
       "lead": "Siivous laskutetaan tuntihinnalla. Alla on suuntaa antavat hinnat pinta-alan mukaan. Tarkan hinnan kerromme puhelimessa ennen siivousta: se riippuu työn määrästä ja kodin kunnosta.",
-      "rateLabel": "/ tunti{vat}",
+      "rateLabel": "/ työtunti{vat}",
       "tableCaption": "Suuntaa antavat hinnat pinta-alan mukaan",
       "colArea": "Pinta-ala",
       "rowArea": "enintään {area} m²",
       "cell": "noin {price}",
       "hours": "noin {hours} h",
       "note": "Näin arvio lasketaan: pinta-ala ja siivouksen tyyppi → arvioitu työaika × {rate}. Ensimmäisestä siivouksesta saat {pct} % alennuksen.",
-      "cta": "Pyydä tarkka hinta"
+      "cta": "Pyydä tarkka hinta",
+      "rateExample": "Esimerkiksi 40 m² asunnon ylläpitosiivous kestää noin {hours} h ja maksaa noin {example}."
     },
     "why": {
       "title": "Miksi Puro",

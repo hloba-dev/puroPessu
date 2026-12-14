@@ -417,6 +417,39 @@ describe('worker accounts and shifts', () => {
     await expect(db.query('update work_shifts set paid_at = now() where user_id = $1 and ended_at is null', [worker])).rejects.toThrow(/check/);
   });
 
+  it('keeps hours added by hand as a closed shift marked manual', async () => {
+    await db.query(
+      "insert into work_shifts (user_id, started_at, ended_at, is_manual, note) values ($1, now() - interval '3 hours', now(), true, 'уборка')",
+      [worker]
+    );
+    const {rows} = await db.query<{n: number}>('select count(*)::int as n from work_shifts where user_id = $1 and is_manual', [worker]);
+    expect(rows[0].n).toBe(1);
+    await db.query('delete from work_shifts where user_id = $1 and is_manual', [worker]);
+  });
+
+  it('stores a cleaning booking for a worker and keeps it when the worker or the request is removed', async () => {
+    const {rows: users} = await db.query<{id: string}>("insert into auth.users (email) values ('temp@staff.puropesu.fi') returning id");
+    await db.query("insert into staff_accounts (user_id, login, name) values ($1, 'temp', 'Temp')", [users[0].id]);
+    const {rows: requests} = await db.query<{id: string}>(
+      "insert into cleaning_requests (name, phone, cleaning_type, area_m2) values ('', '+358401234567', 'regular', 40) returning id"
+    );
+    // the new ways a request can end
+    for (const status of ['no_answer', 'booked', 'cancelled', 'not_done']) {
+      await db.query('update cleaning_requests set status = $1 where id = $2', [status, requests[0].id]);
+    }
+    const {rows} = await db.query<{id: string; status: string}>(
+      `insert into cleaning_bookings (request_id, customer_name, phone, starts_at, duration_min, assigned_to)
+       values ($1, 'Testi', '+358401234567', now() + interval '1 day', 180, $2) returning id, status`,
+      [requests[0].id, users[0].id]
+    );
+    expect(rows[0].status).toBe('planned');
+    await expect(db.query("update cleaning_bookings set status = 'pending' where id = $1", [rows[0].id])).rejects.toThrow(/check/);
+    await db.query('delete from staff_accounts where user_id = $1', [users[0].id]);
+    await db.query('delete from cleaning_requests where id = $1', [requests[0].id]);
+    const {rows: left} = await db.query<{assigned_to: string | null; request_id: string | null}>('select assigned_to, request_id from cleaning_bookings where id = $1', [rows[0].id]);
+    expect(left[0]).toEqual({assigned_to: null, request_id: null});
+  });
+
   it('hides accounts and shifts from the worker and from visitors; the server uses the service role', async () => {
     await db.query("select set_config('request.jwt.claim.sub', $1, false)", [worker]);
     const seen = await asRole('authenticated', async () => ({

@@ -95,7 +95,7 @@ export async function Hero({locale, catalog, settings, gallery, fromPriceCents}:
           <h1 id="hero-title" className={styles.h1}>
             <span className={styles.wipe} style={delay(0.05)}>
               {t('h1Line1')}
-            </span>
+            </span>{' '}
             <span className={styles.wipe} style={delay(0.16)}>
               {t('h1Line2')}
             </span>

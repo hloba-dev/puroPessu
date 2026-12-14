@@ -63,8 +63,9 @@ export default async function AdminReviewsPage({searchParams}: PageProps<'/admin
   return (
     <AdminPage title="Отзывы" error={typeof error === 'string' ? error : reviews.error?.message}>
       <p className="mb-6 max-w-3xl text-muted">
-        На сайте и в разметке для Google (рейтинг в JSON-LD) показываются только опубликованные отзывы. Публикуйте только настоящие
-        отзывы клиентов — демо-записи остаются черновиками.
+        Блок отзывов появляется на сайте только после того, как в «Настройках» указана ссылка «Отзывы в Google». Показываются
+        опубликованные отзывы с источником «Google» — переносите сюда дословно то, что клиент написал в Google. Отзывы с источником
+        «Сайт» на сайте не показываются.
       </p>
       <Card title="Новый отзыв">
         <ReviewForm />

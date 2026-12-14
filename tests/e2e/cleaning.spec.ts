@@ -23,7 +23,10 @@ test('the cleaning site answers only on its own host', async ({request}) => {
     expect((await request.get(path)).status(), path).toBe(404);
   }
   expect(await (await request.get('/robots.txt')).text()).toContain('https://puropesu.fi/sitemap.xml');
-  expect(await (await request.get('/')).text()).not.toContain('Kotisiivous');
+  // the main site only links to the cleaning site; the cleaning page itself is not served there
+  const home = await (await request.get('/')).text();
+  expect(home).not.toContain('Kotisiivous Helsingissä');
+  expect(home).toContain('data-cleaning-promo');
 });
 
 test('the page shows the hourly rate, indicative prices and the way to upholstery cleaning', async ({page}) => {
@@ -54,7 +57,7 @@ test('a visitor leaves a callback request with four fields and sees the indicati
   const leadEvents = () =>
     page.evaluate(() => ((window as unknown as {dataLayer?: {event?: string; form_name?: string}[]}).dataLayer ?? []).filter((e) => e.event === 'form_submit_success'));
 
-  const form = page.locator('form');
+  const form = page.locator('#soittopyynto form');
   await form.getByRole('button', {name: 'Jätä soittopyyntö'}).click();
   await expect(form.getByText('Täytä tämä kenttä.').first()).toBeVisible();
   // a form that did not pass validation is not a lead
@@ -84,4 +87,42 @@ test('a visitor leaves a callback request with four fields and sees the indicati
   // the conversion event for Tag Manager: once, after the server accepted the request
   expect(await leadEvents()).toEqual([expect.objectContaining({form_name: 'soittopyynto', cleaning_type: 'move_out'})]);
   await context.close();
+});
+
+test('the first screen takes a request with only a phone number and the floor area', async ({browser}) => {
+  // own address for the rate limit
+  const context = await browser.newContext({extraHTTPHeaders: {'x-forwarded-for': '203.0.113.72'}});
+  const page = await context.newPage();
+  await dismissCookies(page);
+  await page.goto(CLEANING);
+
+  const quick = page.locator('[data-cleaning-quick]');
+  // no name, no type of cleaning: two fields and the consent
+  await expect(quick.getByRole('textbox')).toHaveCount(2);
+  await quick.getByRole('button', {name: 'Jätä soittopyyntö'}).click();
+  await expect(quick.getByText('Täytä tämä kenttä.').first()).toBeVisible();
+
+  await quick.getByLabel('Puhelinnumero').fill('040 123 4567');
+  await quick.getByLabel('Pinta-ala, m²').fill('40');
+  await expect(quick.locator('[data-cleaning-quick-estimate]')).toContainText('noin 2 h');
+  await quick.getByRole('checkbox').check();
+  await quick.getByRole('button', {name: 'Jätä soittopyyntö'}).click();
+  await expect(quick.getByRole('status')).toContainText('Saimme soittopyyntösi');
+  const events = await page.evaluate(() =>
+    ((window as unknown as {dataLayer?: {event?: string; form_variant?: string}[]}).dataLayer ?? []).filter((e) => e.event === 'form_submit_success')
+  );
+  expect(events).toEqual([expect.objectContaining({form_name: 'soittopyynto', form_variant: 'quick'})]);
+  await context.close();
+});
+
+test('the main site shows the way to the cleaning site and no reviews until the Google link is set', async ({page}) => {
+  await dismissCookies(page);
+  await page.goto('/');
+  await expect(page.locator('[data-cleaning-promo] a')).toHaveAttribute('href', 'https://kotisiivous.puropesu.fi');
+  await expect(page.locator('footer').getByRole('link', {name: 'Kotisiivous'})).toHaveAttribute('href', 'https://kotisiivous.puropesu.fi');
+  // no link to Google reviews in demo mode: there is no review section at all
+  await expect(page.locator('[data-reviews-empty]')).toHaveCount(0);
+  await expect(page.locator('[data-reviews-summary]')).toHaveCount(0);
+  // the headline reads as two words for text readers
+  expect((await page.locator('h1').textContent())?.replace(/\s+/g, ' ').trim()).toBe('Sohvan pesu kotonasi');
 });

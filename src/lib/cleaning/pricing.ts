@@ -9,6 +9,9 @@ import type {CleaningType} from './schema';
 /** Hourly rate as shown to the customer; "incl. VAT" is added next to it once the company is registered for VAT (/admin). */
 export const CLEANING_HOURLY_CENTS = 4820;
 
+/** Discount on the first cleaning shown on the coupon; 0 hides it. */
+export const FIRST_CLEANING_DISCOUNT_PCT = 10;
+
 /** How much one hour of work covers and the shortest visit, per type of cleaning. */
 export const CLEANING_NORMS: Record<Exclude<CleaningType, 'other'>, {m2PerHour: number; minHours: number}> = {
   regular: {m2PerHour: 22, minHours: 2},

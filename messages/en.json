@@ -67,7 +67,8 @@
       "compare": "Rental machine or a professional?",
       "careProducts": "Care products",
       "privacy": "Privacy policy",
-      "dataDeletion": "Data deletion"
+      "dataDeletion": "Data deletion",
+      "cleaning": "Home cleaning"
     }
   },
   "sticky": {
@@ -277,7 +278,7 @@
     },
     "faq": {
       "eyebrow": "FAQ",
-      "title": "The two most common questions",
+      "title": "Frequently asked questions",
       "items": [
         {
           "q": "How long does a sofa take to dry after cleaning?",
@@ -293,6 +294,13 @@
     "cta": {
       "title": "Book sofa cleaning — see free slots instantly",
       "text": "Booking takes a couple of minutes. 30 minutes of drying is included, and you pay only after the cleaning."
+    },
+    "cleaningPromo": {
+      "eyebrow": "New: home cleaning",
+      "title": "Puro now cleans homes too",
+      "text": "Regular, deep and move-out cleaning in Helsinki, Espoo, Vantaa and nearby towns. {rate} per working hour{vat}, and you get the exact price before the cleaning.",
+      "offer": "−{pct}% off your first cleaning",
+      "cta": "Go to the home cleaning site"
     }
   },
   "prices": {
@@ -315,7 +323,10 @@
     "title": "What our customers say",
     "google": "Read reviews on Google",
     "rating": "{rating} / 5 stars",
-    "summary": "{rating} / 5 · {count, plural, one {# review} other {# reviews}}"
+    "summary": "{rating} / 5 · {count, plural, one {# review} other {# reviews}}",
+    "emptyTitle": "We are only starting to collect reviews",
+    "emptyText": "We do not write reviews ourselves: we only show Google reviews from real customers. If we have already visited you, tell us how it went. It helps others decide and helps us do better work.",
+    "leaveGoogle": "Write a review on Google"
   },
   "forms": {
     "errors": {
@@ -767,17 +778,17 @@
     "hero": {
       "badge": "Helsinki · Espoo · Vantaa · Kerava · Tuusula · Järvenpää",
       "title": "Home cleaning in the capital region",
-      "intro": "We clean apartments and houses. Leave your phone number and the floor area, and we call you back, give you an exact price and agree on a time that suits you.",
+      "intro": "You get the exact price before the cleaning, and we bring our own equipment and products. If something was left uncleaned, we come back and fix it free of charge.",
       "points": [
         "We bring our own equipment and professional products",
         "The products are safe for children and pets",
-        "{rate} per hour{vat}, exact price agreed before the cleaning"
+        "Regular cleaning of 40 m²: about {example} ({rate} per working hour{vat})"
       ],
       "imageAlt": "Puro cleaners vacuuming a rug, mopping the floor and tidying shelves in a living room"
     },
     "types": {
-      "eyebrow": "Services",
-      "title": "Which cleaning do you need?",
+      "eyebrow": "Services and scope",
+      "title": "Which cleaning do you need and what does it include?",
       "lead": "Pick the closest option in the form. If you are not sure, choose \"Other\" and describe the situation in your own words.",
       "items": [
         {
@@ -811,7 +822,8 @@
           ]
         }
       ],
-      "note": "The exact scope is agreed by phone to suit your home."
+      "note": "Windows, balcony and other special wishes are agreed separately. The exact scope is agreed by phone to suit your home.",
+      "included": "What is included"
     },
     "steps": {
       "title": "How it works",
@@ -858,7 +870,11 @@
       "estimate": "about {hours} h of work · about {price}",
       "estimateNote": "Calculated at {rate} per hour{vat}. We give you the exact price by phone, based on the amount of work.",
       "estimateEmpty": "Enter the floor area to see an indicative price.",
-      "estimateOther": "We give you the price by phone once we know what you need."
+      "estimateOther": "We give you the price by phone once we know what you need.",
+      "quickTitle": "Leave your number and we call back with an exact price",
+      "quickLead": "We call every day between {from} and {to}.",
+      "quickEstimate": "Estimate: about {hours} h · about {price}",
+      "quickMore": "Want to tell us more? Fill in the full form"
     },
     "faq": {
       "title": "Frequently asked questions",
@@ -922,14 +938,15 @@
       "eyebrow": "Prices",
       "title": "How much does home cleaning cost?",
       "lead": "We charge by the hour. Below are indicative prices by floor area. We give you the exact price by phone before the cleaning: it depends on the amount of work and the condition of the home.",
-      "rateLabel": "per hour{vat}",
+      "rateLabel": "per working hour{vat}",
       "tableCaption": "Indicative prices by floor area",
       "colArea": "Floor area",
       "rowArea": "up to {area} m²",
       "cell": "about {price}",
       "hours": "about {hours} h",
       "note": "How we estimate: floor area and type of cleaning → approximate working time × {rate}. Your first cleaning is {pct}% off.",
-      "cta": "Get an exact price"
+      "cta": "Get an exact price",
+      "rateExample": "For example, a regular cleaning of a 40 m² flat takes about {hours} h and costs about {example}."
     },
     "why": {
       "title": "Why Puro",

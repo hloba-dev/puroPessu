@@ -201,7 +201,7 @@ export async function sendCleaningAction(input: unknown): Promise<FormResult> {
   });
   if (!ok) return {ok: false, error: 'failed'};
   notifyOwner(
-    `Уборка: перезвонить — ${data.name}, ${data.phone}`,
+    `Уборка: перезвонить — ${[data.name, data.phone].filter(Boolean).join(', ')}`,
     [
       ['Имя', data.name],
       ['Телефон', data.phone],

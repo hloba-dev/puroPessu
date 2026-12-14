@@ -1,6 +1,6 @@
 import {describe, expect, it} from 'vitest';
 import {CLEANING_HOURLY_CENTS, estimateCleaning} from '@/lib/cleaning/pricing';
-import {cleaningFields} from '@/lib/cleaning/schema';
+import {cleaningFields, cleaningQuickFields} from '@/lib/cleaning/schema';
 import {vatFaq, vatText} from '@/lib/format';
 
 describe('indicative price of a home cleaning', () => {
@@ -26,6 +26,12 @@ describe('indicative price of a home cleaning', () => {
 
 describe('callback form of the cleaning site', () => {
   const short = {name: 'Testi Asiakas', phone: '040 123 4567', email: '', cleaningType: 'regular', area: '56', rooms: '', street: '', postalCode: '', city: '', preferredDate: '', notes: '', privacy: true};
+
+  it('takes a request of the first screen without a name, but never without a phone', () => {
+    expect(cleaningFields.safeParse({...short, name: ''}).success).toBe(false);
+    expect(cleaningQuickFields.safeParse({...short, name: ''}).success).toBe(true);
+    expect(cleaningQuickFields.safeParse({...short, name: '', phone: ''}).success).toBe(false);
+  });
 
   it('needs only the name, the phone, the type and the floor area', () => {
     expect(cleaningFields.safeParse(short).success).toBe(true);

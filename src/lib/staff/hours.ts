@@ -7,6 +7,9 @@ export interface Shift {
   started_at: string;
   ended_at: string | null;
   paid_at: string | null;
+  /** hours added by the owner without a from–to: the clock times of the entry mean nothing */
+  is_manual?: boolean;
+  note?: string | null;
 }
 
 /** Whole minutes worked in a shift; a running shift counts up to `now`. */
@@ -92,4 +95,26 @@ export function fromLocalInput(value: string, tz: string): string | null {
   const minutes = parseHm(match[2]);
   if (Number.isNaN(Date.parse(`${match[1]}T00:00:00Z`)) || !(minutes >= 0 && minutes < 24 * 60)) return null;
   return zonedToUtc(match[1], minutes, tz).toISOString();
+}
+
+/** The most hours one manual entry can add. */
+export const MAX_MANUAL_HOURS = 24;
+
+/** "3", "1,5", "0.25" → whole minutes; null when it is not a sensible amount of hours. */
+export function parseHours(value: string): number | null {
+  const text = value.trim().replace(',', '.');
+  if (!/^\d{1,2}(\.\d{1,2})?$/.test(text)) return null;
+  const minutes = Math.round(Number(text) * 60);
+  return minutes > 0 && minutes <= MAX_MANUAL_HOURS * 60 ? minutes : null;
+}
+
+/**
+ * Where a manual entry sits on the timeline: it ends now when it is for today, and starts at noon of
+ * an earlier day. The times only place the entry on the right day; they are not shown.
+ */
+export function manualShiftTimes(minutes: number, date: string, now: number, tz: string): {startedAt: string; endedAt: string} | null {
+  const today = utcToZoned(new Date(now), tz).date;
+  if (!/^\d{4}-\d{2}-\d{2}$/.test(date) || Number.isNaN(Date.parse(`${date}T00:00:00Z`)) || date > today) return null;
+  const end = date === today ? now : zonedToUtc(date, 12 * 60, tz).getTime() + minutes * 60_000;
+  return {startedAt: new Date(end - minutes * 60_000).toISOString(), endedAt: new Date(end).toISOString()};
 }

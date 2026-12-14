@@ -1,6 +1,8 @@
 import Image from 'next/image';
-import {getTranslations} from 'next-intl/server';
+import {getLocale, getTranslations} from 'next-intl/server';
 import {Link} from '@/i18n/navigation';
+import type {Locale} from '@/i18n/routing';
+import {cleaningUrl} from '@/lib/cleaning/site';
 import type {StaticPathname} from '@/i18n/routing';
 import {getActiveCatalog, getSettings} from '@/lib/data/public';
 import {shortHour} from '@/lib/format';
@@ -9,7 +11,8 @@ import {IconClock, IconMail, IconPhone, IconWhatsApp} from '@/components/ui/icon
 import {CookieSettingsButton} from './CookieBanner';
 
 export async function Footer() {
-  const [t, nav, settings, catalog] = await Promise.all([
+  const [locale, t, nav, settings, catalog] = await Promise.all([
+    getLocale() as Promise<Locale>,
     getTranslations('footer'),
     getTranslations('nav'),
     getSettings(),
@@ -80,6 +83,12 @@ export async function Footer() {
                 </Link>
               </li>
             ))}
+            {/* home cleaning is a separate site on its own subdomain */}
+            <li>
+              <a href={cleaningUrl(locale)} className={linkCls}>
+                {t('links.cleaning')}
+              </a>
+            </li>
           </ul>
         </nav>
 

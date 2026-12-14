@@ -4,7 +4,8 @@ import {revalidatePath} from 'next/cache';
 import {redirect} from 'next/navigation';
 import {requireAdmin} from '@/lib/admin/auth';
 import {getSettings} from '@/lib/data/public';
-import {fromLocalInput} from '@/lib/staff/hours';
+import {MAX_MANUAL_HOURS, fromLocalInput, manualShiftTimes, parseHours} from '@/lib/staff/hours';
+import {utcToZoned} from '@/lib/booking/tz';
 import {MIN_PASSWORD, isValidLogin, normalizeLogin, staffEmail} from '@/lib/staff/login';
 import {createServiceClient, hasServiceRole} from '@/lib/supabase/service';
 
@@ -163,6 +164,31 @@ export async function saveShift(form: FormData) {
     : await supabase.from('work_shifts').insert({user_id: userId, started_at: startedAt, ended_at: endedAt});
   if (error) fail(shiftError(error.code, error.message), userId);
   revalidatePath(PAGE);
+}
+
+/** "Добавить 3 часа": hours without a from–to, for a day (today when none is given), with an optional note. */
+export async function addHours(form: FormData) {
+  const {supabase} = await requireAdmin();
+  const userId = str(form, 'user_id');
+  const minutes = parseHours(str(form, 'hours'));
+  if (!minutes) fail(`Укажите часы числом, например 3 или 1,5 (не больше ${MAX_MANUAL_HOURS})`, userId);
+  const {timezone} = await getSettings();
+  const now = Date.now();
+  const times = manualShiftTimes(minutes, str(form, 'date') || utcToZoned(new Date(now), timezone).date, now, timezone);
+  if (!times) fail('Дата не может быть в будущем', userId);
+  const {error} = await supabase
+    .from('work_shifts')
+    .insert({user_id: userId, started_at: times.startedAt, ended_at: times.endedAt, is_manual: true, note: str(form, 'note').slice(0, 200) || null});
+  if (error) {
+    fail(
+      error.code === '42703' || error.code === 'PGRST204'
+        ? 'В базе ещё нет колонок для ручных часов. Выполните в Supabase → SQL Editor файл supabase/migrations/20261214000001_cleaning_bookings.sql.'
+        : error.message,
+      userId
+    );
+  }
+  revalidatePath(PAGE);
+  redirect(`${PAGE}?open=${userId}#w-${userId}`);
 }
 
 export async function deleteShift(form: FormData) {

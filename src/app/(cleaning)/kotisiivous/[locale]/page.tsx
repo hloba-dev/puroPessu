@@ -4,15 +4,17 @@ import {getTranslations, setRequestLocale} from 'next-intl/server';
 import type {Locale} from '@/i18n/routing';
 import type {TitleText} from '@/content/types';
 import {CLEANING_FORM_ANCHOR, cleaningAlternates, cleaningUrl} from '@/lib/cleaning/site';
-import {CLEANING_EXAMPLE_AREAS, CLEANING_HOURLY_CENTS, CLEANING_NORMS, estimateCleaning} from '@/lib/cleaning/pricing';
+import {CLEANING_EXAMPLE_AREAS, CLEANING_HOURLY_CENTS, CLEANING_NORMS, FIRST_CLEANING_DISCOUNT_PCT, estimateCleaning} from '@/lib/cleaning/pricing';
 import {sofaFromCents} from '@/lib/booking/offers';
 import {getActiveCatalog, getGallery, getReviews, getSettings} from '@/lib/data/public';
 import {fill, formatEur, l10n, shortHour} from '@/lib/format';
+import {getContent} from '@/content';
 import {localizedUrl} from '@/lib/seo';
-import {BRAND, telLink} from '@/lib/site';
+import {BRAND, realBusinessId, telLink} from '@/lib/site';
 import {BeforeAfter} from '@/components/BeforeAfter';
 import {ReviewsBlock} from '@/components/sections/ReviewsBlock';
 import {CleaningForm} from '@/components/cleaning/CleaningForm';
+import {CleaningQuickForm} from '@/components/cleaning/CleaningQuickForm';
 import {CardGrid, CheckList} from '@/components/sections/blocks';
 import {Faq, type FaqItem} from '@/components/sections/Faq';
 import {SectionHeader} from '@/components/sections/SectionHeader';
@@ -21,10 +23,10 @@ import {IconArrow, IconPhone, IconPin} from '@/components/ui/icons';
 
 export const revalidate = 300;
 
-/** Discount on the first cleaning shown on the coupon; 0 hides it. */
-const FIRST_CLEANING_DISCOUNT_PCT = 10;
 const HERO = {src: '/images/cleaning/hero.jpg', width: 1448, height: 1086};
 const OG_IMAGE = {url: '/images/cleaning/og.jpg', width: 1200, height: 630};
+/** Tax Administration page on the household deduction, the same link as on the price list of the main site. */
+const VERO_URL = 'https://www.vero.fi/henkiloasiakkaat/vahennykset/kotitalousvahennys/';
 const OG_LOCALE: Record<Locale, string> = {fi: 'fi_FI', ru: 'ru_RU', en: 'en_US'};
 
 interface CleaningTypeCard {
@@ -51,20 +53,24 @@ export async function generateMetadata({params}: PageProps<'/kotisiivous/[locale
 export default async function CleaningPage({params}: PageProps<'/kotisiivous/[locale]'>) {
   const {locale} = (await params) as {locale: Locale};
   setRequestLocale(locale);
-  const [t, settings, catalog, gallery, reviews] = await Promise.all([
+  const [t, settings, catalog, gallery, reviews, content] = await Promise.all([
     getTranslations('cleaning'),
     getSettings(),
     getActiveCatalog(),
     getGallery(),
-    getReviews()
+    getReviews(),
+    getContent(locale)
   ]);
+  // the household deduction is shown by the same switch as on the main site (/admin → Настройки)
+  const deduction = settings.showDeduction ? content.pricing.deduction : null;
   const hours = {from: shortHour(settings.openFrom), to: shortHour(settings.openTo)};
   const rate = formatEur(CLEANING_HOURLY_CENTS, locale);
   const num = (value: number) => new Intl.NumberFormat(locale).format(value);
   // one set of values for every raw (non-ICU) string of the page
   // "incl. VAT" next to the rate only once the company is registered for VAT (/admin → Настройки)
   const vat = settings.vatRegistered ? t('vat') : '';
-  const vars = {...hours, rate, vat, example: formatEur(estimateCleaning('regular', CLEANING_EXAMPLE_AREAS[0])!.cents, locale)};
+  const exampleEstimate = estimateCleaning('regular', CLEANING_EXAMPLE_AREAS[0])!;
+  const vars = {...hours, rate, vat, example: formatEur(exampleEstimate.cents, locale)};
   const priceTypes = Object.keys(CLEANING_NORMS) as (keyof typeof CLEANING_NORMS)[];
   // upholstery cleaning of the main site: a real before/after pair and the prices of the catalog
   const sofaPhoto = gallery.find((g) => g.isFeatured && g.serviceSlug === 'sofas') ?? gallery.find((g) => g.isFeatured) ?? gallery[0];
@@ -74,18 +80,22 @@ export default async function CleaningPage({params}: PageProps<'/kotisiivous/[lo
   return (
     <>
       <section className="page-top pb-14">
-        <div className="container-x grid gap-10 lg:grid-cols-[1.05fr_0.95fr] lg:items-center">
-          <div className="min-w-0">
+        {/* phones: headline → form → the rest; wide screens: the text on the left, the photo and the form on the right */}
+        <div className="container-x grid gap-x-10 gap-y-7 lg:grid-cols-[1.05fr_0.95fr]">
+          <div className="min-w-0 lg:self-end">
             <p className="inline-flex min-h-9 items-center rounded-xl border border-hairline bg-surface px-4 py-1.5 text-sm font-medium text-teal-1">
               {t('hero.badge')}
             </p>
             <h1 className="mt-5 text-[clamp(28px,4.4vw,50px)] leading-[1.08] font-black tracking-tight text-balance lg:hyphens-manual">{t('hero.title')}</h1>
             <p className="lead mt-5">{t('hero.intro')}</p>
+          </div>
+          <div className="min-w-0 lg:col-start-1 lg:row-start-2">
+            <CheckList items={(t.raw('hero.points') as string[]).map((point) => fill(point, vars))} className="text-base text-text" />
             {/* first-cleaning discount: the same coupon as on the main site, leading to the form */}
             <a
               href={`#${CLEANING_FORM_ANCHOR}`}
               data-first-cleaning-offer
-              className="group mt-8 inline-flex max-w-full items-stretch overflow-hidden rounded-2xl border border-accent/40 bg-surface shadow-[var(--shadow-card)] transition hover:-translate-y-0.5 hover:border-accent"
+              className="group mt-7 inline-flex max-w-full items-stretch overflow-hidden rounded-2xl border border-accent/40 bg-surface shadow-[var(--shadow-card)] transition hover:-translate-y-0.5 hover:border-accent"
             >
               <strong className="flex shrink-0 items-center border-r-2 border-dashed border-surface bg-accent px-[18px] text-[28px] leading-none font-black whitespace-nowrap text-white max-[420px]:px-3.5 max-[420px]:text-[24px]">
                 {t('offer.pct', {pct: FIRST_CLEANING_DISCOUNT_PCT})}
@@ -97,22 +107,27 @@ export default async function CleaningPage({params}: PageProps<'/kotisiivous/[lo
               <IconArrow width={18} height={18} className="mr-4 ml-2 shrink-0 self-center text-accent transition-transform group-hover:translate-x-0.5 max-[420px]:hidden" />
             </a>
             <div className="mt-4 flex flex-wrap gap-3">
-              <GlowButton externalHref={`#${CLEANING_FORM_ANCHOR}`}>{t('cta')}</GlowButton>
               <GlowButton externalHref={telLink(settings.phone)} variant="ghost" className="gap-2 tabular-nums">
                 <IconPhone width={18} height={18} className="text-teal-2" /> {settings.phone}
               </GlowButton>
             </div>
-            <CheckList items={(t.raw('hero.points') as string[]).map((point) => fill(point, vars))} className="mt-8 text-base text-text" />
           </div>
-          <Image
-            src={HERO.src}
-            width={HERO.width}
-            height={HERO.height}
-            alt={t('hero.imageAlt')}
-            priority
-            sizes="(min-width: 1024px) 560px, 100vw"
-            className="h-auto w-full rounded-[28px] border border-hairline object-cover shadow-[var(--shadow-card)]"
-          />
+          {/* the request itself is on the first screen: phone and floor area. On phones it comes right
+              after the text; on wide screens it overlaps the lower edge of the photo */}
+          <div className="min-w-0 max-lg:row-start-2 lg:col-start-2 lg:row-span-2 lg:row-start-1 lg:self-center">
+            <Image
+              src={HERO.src}
+              width={HERO.width}
+              height={HERO.height}
+              alt={t('hero.imageAlt')}
+              priority
+              sizes="(min-width: 1024px) 560px, 100vw"
+              className="hidden aspect-[16/10] w-full rounded-[28px] border border-hairline object-cover shadow-[var(--shadow-card)] lg:block"
+            />
+            <div className="relative lg:mx-6 lg:-mt-24">
+              <CleaningQuickForm title={t('form.quickTitle')} lead={t('form.quickLead', hours)} />
+            </div>
+          </div>
         </div>
       </section>
 
@@ -124,7 +139,8 @@ export default async function CleaningPage({params}: PageProps<'/kotisiivous/[lo
               <article key={item.title} className="glass p-7">
                 <h3 className="h3">{item.title}</h3>
                 <p className="mt-3 text-muted">{item.text}</p>
-                <CheckList items={item.bullets} className="mt-5 text-base text-text" />
+                <p className="mt-5 text-sm font-semibold tracking-wide text-teal-1 uppercase">{t('types.included')}</p>
+                <CheckList items={item.bullets} className="mt-3 text-base text-text" />
               </article>
             ))}
           </div>
@@ -140,6 +156,10 @@ export default async function CleaningPage({params}: PageProps<'/kotisiivous/[lo
             <p className="mt-7 flex flex-wrap items-baseline gap-x-3 gap-y-1" data-cleaning-rate>
               <span className="text-[44px] leading-none font-black tracking-tight text-accent">{rate}</span>
               <span className="text-lg font-medium text-muted">{t('prices.rateLabel', {vat})}</span>
+            </p>
+            {/* what the hourly rate means in euros for a real home */}
+            <p className="mt-4 max-w-[46ch] text-base text-muted" data-cleaning-rate-example>
+              {t('prices.rateExample', {hours: num(exampleEstimate.hours), example: vars.example})}
             </p>
             <div className="mt-7">
               <GlowButton externalHref={`#${CLEANING_FORM_ANCHOR}`}>{t('prices.cta')}</GlowButton>
@@ -186,6 +206,28 @@ export default async function CleaningPage({params}: PageProps<'/kotisiivous/[lo
           </div>
         </div>
       </section>
+
+      {/* household tax deduction: the copy of the main site's price list, shown by the same switch */}
+      {deduction && (
+        <section className="section border-t border-hairline" aria-labelledby="cleaning-deduction" data-cleaning-deduction>
+          <div className="container-x">
+            <SectionHeader id="cleaning-deduction" title={deduction.title} lead={deduction.lead} />
+            {/* the placeholder ID of a fresh install is not a claim we can make */}
+            {realBusinessId(settings.yTunnus) && (
+              <p className="mt-4 max-w-3xl text-base text-muted">{fill(deduction.registered, {company: settings.legalName, yTunnus: settings.yTunnus})}</p>
+            )}
+            <div className="mt-10">
+              <CardGrid items={deduction.items} />
+            </div>
+            <p className="mt-6 text-base text-muted">
+              {deduction.note}{' '}
+              <a href={VERO_URL} className="link" rel="noopener" target="_blank">
+                {deduction.linkLabel}
+              </a>
+            </p>
+          </div>
+        </section>
+      )}
 
       {/* why us */}
       <section className="section bg-surface-2" aria-labelledby="cleaning-why">
