@@ -114,7 +114,10 @@ export async function checkManualCustomer(email: string, phone: string): Promise
 }
 
 export interface ManualDay {
-  /** every start time within opening hours; `free: false` is taken, blocked or already past */
+  /**
+   * every start time: within opening hours for a worker, of the whole day for the owner (`offHours` marks
+   * the ones outside opening hours); `free: false` is taken, blocked or already past
+   */
   slots: SlotState[];
   /** taken stretches of the day, "HH:mm–HH:mm" or "весь день" */
   busy: string[];
@@ -122,7 +125,8 @@ export interface ManualDay {
 
 /**
  * The calendar of the manual booking form: for every day up to the booking horizon, which start times are free
- * for a visit of this length. Same rules as the online booking, except that the owner needs no lead time.
+ * for a visit of this length. Same rules as the online booking, except that no lead time is needed and that
+ * the owner (not a worker) may also take any free time outside opening hours.
  */
 export async function getManualAvailability(durationMin: number): Promise<{days: Record<string, ManualDay>} | {error: true}> {
   const {staff} = await requireBookingCreator();
@@ -148,7 +152,9 @@ export async function getManualAvailability(durationMin: number): Promise<{days:
           // a worker books only their own time
           staffIds: staff ? schedule.staffIds.filter((id) => id === staff.staff_id) : schedule.staffIds,
           busy,
-          now
+          now,
+          // only the owner books outside opening hours
+          anyTime: !staff
         }),
         busy: dayBusyRanges(date, busy, settings.timezone).map((r) =>
           r.from === 0 && r.to === 24 * 60 ? 'весь день' : `${toHm(r.from)}–${toHm(r.to)}`

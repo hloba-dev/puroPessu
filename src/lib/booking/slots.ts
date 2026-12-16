@@ -23,6 +23,11 @@ interface SlotInput {
   staffIds: number[];
   busy: Busy[];
   now: Date;
+  /**
+   * The owner's own booking: start times of the whole day, not only of opening hours, and the visit
+   * may end after closing time. Whether a time is free is decided the same way.
+   */
+  anyTime?: boolean;
 }
 
 const MIN = 60_000;
@@ -31,6 +36,8 @@ export interface SlotState {
   /** local start time, "HH:mm" */
   time: string;
   free: boolean;
+  /** the visit starts before opening or ends after closing (only listed with `anyTime`) */
+  offHours?: boolean;
 }
 
 /**
@@ -38,14 +45,18 @@ export interface SlotState {
  * A visit occupies [start, start + duration + travel buffer); the work itself must end by closing time.
  * A slot is free when it is not too soon and at least one staff member has no overlapping booking or blocked time.
  */
-export function buildSlotStates({date, durationMin, settings, staffIds, busy, now}: SlotInput): SlotState[] {
+export function buildSlotStates({date, durationMin, settings, staffIds, busy, now, anyTime = false}: SlotInput): SlotState[] {
   const open = parseHm(settings.openFrom);
   const close = parseHm(settings.openTo);
   const earliest = now.getTime() + settings.leadTimeHours * 60 * MIN;
   const span = (durationMin + settings.bufferMin) * MIN;
   const slots: SlotState[] = [];
 
-  for (let minutes = open; minutes + durationMin <= close; minutes += settings.slotStep) {
+  // the whole day keeps the grid of opening hours: 06:00 with a 30 min step gives 00:00, 00:30, …
+  const first = anyTime ? open % settings.slotStep : open;
+  const listed = (minutes: number) => (anyTime ? minutes < 24 * 60 : minutes + durationMin <= close);
+
+  for (let minutes = first; listed(minutes); minutes += settings.slotStep) {
     const start = zonedToUtc(date, minutes, settings.timezone).getTime();
     const end = start + span;
     const free =
@@ -54,7 +65,8 @@ export function buildSlotStates({date, durationMin, settings, staffIds, busy, no
         (staffId) =>
           !busy.some((b) => (b.staffId === null || b.staffId === staffId) && b.start < end && start < b.end)
       );
-    slots.push({time: toHm(minutes), free});
+    const offHours = minutes < open || minutes + durationMin > close;
+    slots.push(offHours ? {time: toHm(minutes), free, offHours} : {time: toHm(minutes), free});
   }
   return slots;
 }

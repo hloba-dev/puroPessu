@@ -75,7 +75,8 @@ export function ManualBookingForm({catalog, settings, cancelHref}: {catalog: Cat
         <ManualBookingItems catalog={catalog} minOrderCents={settings.minOrderCents} promotions={settings.promotions} />
         <p className="mt-4 text-sm text-muted">
           Цена, длительность и доплата до минимального заказа считаются по каталогу и пересчитываются при сохранении. В
-          календаре видно свободное и занятое время; занятое выбрать нельзя, и при сохранении оно проверяется ещё раз.
+          календаре видно свободное и занятое время; занятое выбрать нельзя, и при сохранении оно проверяется ещё раз. В
+          админ-панели можно выбрать и свободное время вне рабочих часов.
         </p>
         <label className="mt-2 flex items-center gap-2 text-sm">
           <input type="checkbox" name="send_email" className="size-4 accent-teal-3" /> Отправить клиенту письмо с подтверждением

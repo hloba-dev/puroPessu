@@ -60,7 +60,8 @@ export function ManualTimePicker({durationMin, load = getManualAvailability}: Pr
   const days = state.status === 'ready' && durationMin > 0 ? state.days : null;
   const months = useMemo(() => (days ? [...new Set(Object.keys(days).map(monthOf))] : []), [days]);
   // a time that stopped being free (longer visit, another day) is not posted
-  const chosen = days && day && days[day]?.slots.some((s) => s.free && s.time === time) ? time : '';
+  const chosenSlot = days && day ? days[day]?.slots.find((s) => s.free && s.time === time) : undefined;
+  const chosen = chosenSlot ? time : '';
 
   // the submitted fields: `required` keeps the form from being sent without a free time
   const fields = (
@@ -222,13 +223,16 @@ export function ManualTimePicker({durationMin, load = getManualAvailability}: Pr
                           data-time={slot.time}
                           disabled={!slot.free}
                           aria-pressed={selected}
-                          title={slot.free ? 'Свободно' : 'Занято или уже прошло'}
+                          data-off-hours={slot.offHours ? '' : undefined}
+                          title={!slot.free ? 'Занято или уже прошло' : slot.offHours ? 'Свободно, вне рабочего времени' : 'Свободно'}
                           onClick={() => setTime(slot.time)}
                           className={`min-h-11 w-full rounded-lg border text-sm font-semibold transition-colors ${
                             selected
                               ? 'border-teal-2 bg-teal-3 text-white'
                               : slot.free
-                                ? 'border-hairline bg-text/4 hover:border-teal-2'
+                                ? slot.offHours
+                                  ? 'border-dashed border-text/25 text-muted hover:border-teal-2 hover:text-text'
+                                  : 'border-hairline bg-text/4 hover:border-teal-2'
                                 : 'cursor-not-allowed border-transparent bg-danger-soft text-danger line-through opacity-70'
                           }`}
                         >
@@ -243,9 +247,13 @@ export function ManualTimePicker({durationMin, load = getManualAvailability}: Pr
                 {chosen ? (
                   <>
                     Выбрано: <strong>{fmtFull.format(asDate(day))}, {chosen}</strong>
+                    {chosenSlot?.offHours && ' — вне рабочего времени'}
                   </>
                 ) : (
-                  <span className="text-muted">Выберите свободное время. Зачёркнутое занято или уже прошло.</span>
+                  <span className="text-muted">
+                    Выберите свободное время. Зачёркнутое занято или уже прошло.
+                    {current.slots.some((s) => s.offHours) && ' Пунктиром — время вне рабочих часов: его тоже можно выбрать.'}
+                  </span>
                 )}
               </p>
             </>

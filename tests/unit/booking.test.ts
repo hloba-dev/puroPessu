@@ -248,6 +248,22 @@ describe('slot states for the manual booking calendar', () => {
     expect(states.filter((s) => s.free).map((s) => s.time)).toEqual(buildSlots({...base, busy: [taken]}));
   });
 
+  it('lists the whole day for the owner and marks the times outside opening hours', () => {
+    const states = buildSlotStates({...base, busy: [taken], anyTime: true});
+    const within = buildSlotStates({...base, busy: [taken]});
+    expect(states).toHaveLength((24 * 60) / settings.slotStep);
+    expect(states[0]).toEqual({time: '00:00', free: true, offHours: true});
+    expect(states.at(-1)).toMatchObject({free: true, offHours: true});
+    // opening hours themselves are unchanged, and a taken time stays taken
+    expect(states.filter((s) => !s.offHours)).toEqual(within);
+    expect(states.find((s) => s.time === '09:00')?.free).toBe(false);
+    // a night booked earlier is busy like any other time
+    const night: Busy = {staffId: 1, start: Date.parse('2026-06-30T22:00:00Z'), end: Date.parse('2026-06-30T23:30:00Z')};
+    const busyNight = buildSlotStates({...base, busy: [night], anyTime: true});
+    expect(busyNight.find((s) => s.time === '01:00')?.free).toBe(false);
+    expect(busyNight.find((s) => s.time === '02:30')?.free).toBe(true);
+  });
+
   it('marks the part of today that has already passed as not free', () => {
     // 12:10 Helsinki time, no lead time for the owner
     const states = buildSlotStates({...base, busy: [], now: new Date('2026-07-01T09:10:00Z')});
