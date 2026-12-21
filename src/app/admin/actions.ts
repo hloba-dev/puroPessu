@@ -6,13 +6,13 @@ import {redirect} from 'next/navigation';
 import {z} from 'zod';
 import {locales, type Locale} from '@/i18n/routing';
 import {getAdmin, requireAdmin} from '@/lib/admin/auth';
-import {weekStart} from '@/lib/admin/board';
+import {bookingEditHref, bookingsBackPath, weekStart} from '@/lib/admin/board';
 import {slugify, uniqueSlug} from '@/lib/admin/slug';
 import {blockFromRow, dayRangeInterval, planClose, planOpen, type DayRange} from '@/lib/booking/blocks';
 import {priceCart} from '@/lib/booking/cart';
 import {manualDiscountCents, PROMO_MODES, type DiscountUnit} from '@/lib/booking/manual-discount';
 import {describePromo} from '@/lib/booking/promo-details';
-import {normalizePhone} from '@/lib/booking/schema';
+import {PARKING, normalizePhone} from '@/lib/booking/schema';
 import {CLEANING_REQUEST_STATUSES} from '@/lib/cleaning/bookings';
 import {buildSlotStates, busyEnd, dayBusyRanges, type SlotState} from '@/lib/booking/slots';
 import {quoteTravel} from '@/lib/booking/travel';
@@ -21,7 +21,7 @@ import {settingKey} from '@/lib/data/mappers';
 import {CACHE_TAGS, getCatalog, getSettings} from '@/lib/data/public';
 import {getStore} from '@/lib/data/store';
 import {bookingFromRows} from '@/lib/data/store.supabase';
-import {sendBookingEmails} from '@/lib/email/booking';
+import {sendBookingEmails, sendBookingMessage} from '@/lib/email/booking';
 import {emailLayout, esc, sendMail} from '@/lib/email/send';
 import {GIFT_VALID_MONTHS} from '@/lib/forms/schema';
 import {formatEur, l10n} from '@/lib/format';
@@ -64,8 +64,7 @@ const BOOKING_STATUSES = ['pending', 'confirmed', 'done', 'cancelled'] as const;
 
 /** Where a booking form came from: the same view of the booking board is shown again if the action fails. */
 function bookingsBack(form: FormData) {
-  const back = str(form, 'back');
-  return /^\/admin\/bookings(\?[\w=&.%:+-]*)?$/.test(back) ? back : '/admin/bookings';
+  return bookingsBackPath(str(form, 'back'));
 }
 
 export async function setBookingStatus(form: FormData) {
@@ -130,6 +129,29 @@ export interface ManualDay {
  */
 export async function getManualAvailability(durationMin: number): Promise<{days: Record<string, ManualDay>} | {error: true}> {
   const {staff} = await requireBookingCreator();
+  return manualAvailability(durationMin, staff);
+}
+
+/**
+ * The same calendar for moving an existing booking (owner only): the time the booking holds now counts as
+ * free, so it can be moved within its own slot, for example half an hour later.
+ */
+export async function getBookingAvailability(
+  bookingId: string,
+  durationMin: number
+): Promise<{days: Record<string, ManualDay>} | {error: true}> {
+  const {supabase} = await requireAdmin();
+  const {data: own} = await supabase.from('bookings').select('staff_id, starts_at, ends_at').eq('id', bookingId).maybeSingle();
+  if (!own) return {error: true};
+  return manualAvailability(durationMin, null, own);
+}
+
+async function manualAvailability(
+  durationMin: number,
+  staff: {staff_id: number} | null,
+  /** the booking being moved: its own time is not in the way */
+  own?: {staff_id: number | null; starts_at: string; ends_at: string}
+): Promise<{days: Record<string, ManualDay>} | {error: true}> {
   const duration = Math.round(Number(durationMin));
   if (!Number.isFinite(duration) || duration < 5 || duration > 16 * 60) return {error: true};
 
@@ -141,6 +163,12 @@ export async function getManualAvailability(durationMin: number): Promise<{days:
   try {
     const schedule = await getStore().getSchedule(from, to);
     const busy = schedule.busy.map((b) => ({staffId: b.staffId, start: Date.parse(b.start), end: Date.parse(b.end)}));
+    if (own) {
+      const index = busy.findIndex(
+        (b) => b.staffId === own.staff_id && b.start === Date.parse(own.starts_at) && b.end === Date.parse(own.ends_at)
+      );
+      if (index >= 0) busy.splice(index, 1);
+    }
     const days: Record<string, ManualDay> = {};
     for (let i = 0; i <= settings.bookingHorizonDays; i++) {
       const date = addDays(today, i);
@@ -274,6 +302,152 @@ export async function createManualBooking(form: FormData) {
   if (staff) redirect(`/staff/bookings#booking-${result.booking.id}`);
   // straight to the new booking on the week board
   redirect(`/admin/bookings?week=${weekStart(date)}#booking-${result.booking.id}`);
+}
+
+// ---------- editing a booking ----------
+
+/**
+ * Moves a booking to a new time: its own cleaner first, then any other who is free. The exclusion
+ * constraint has the last word, so two bookings can never end up on the same cleaner at once.
+ */
+async function moveBooking(
+  supabase: Awaited<ReturnType<typeof requireAdmin>>['supabase'],
+  booking: {id: string; staff_id: number | null},
+  startsAt: string,
+  endsAt: string
+): Promise<'ok' | 'slot_taken'> {
+  const {data: staff, error} = await supabase.from('staff').select('id').eq('is_active', true).order('id');
+  if (error) throw error;
+  const ids = staff.map((s) => s.id).sort((a, b) => Number(b === booking.staff_id) - Number(a === booking.staff_id));
+  for (const staffId of ids) {
+    const blocked = await supabase
+      .from('blocked_times')
+      .select('id')
+      .or(`staff_id.is.null,staff_id.eq.${staffId}`)
+      .lt('starts_at', endsAt)
+      .gt('ends_at', startsAt)
+      .limit(1);
+    if (blocked.error) throw blocked.error;
+    if (blocked.data.length > 0) continue;
+    const moved = await supabase.from('bookings').update({starts_at: startsAt, ends_at: endsAt, staff_id: staffId}).eq('id', booking.id);
+    if (!moved.error) return 'ok';
+    // 23P01: this cleaner already has a booking then — try the next one
+    if (moved.error.code !== '23P01') throw moved.error;
+  }
+  return 'slot_taken';
+}
+
+/**
+ * The owner corrects a booking: contact details, address, notes and, for a booking that is still ahead
+ * of us (pending or confirmed), its time. The items and the price stay as they were booked.
+ */
+export async function updateBooking(form: FormData) {
+  const {supabase} = await requireAdmin();
+  const id = str(form, 'id');
+  const board = bookingsBack(form);
+  const back = bookingEditHref(id, board);
+
+  const {data: before} = await supabase.from('bookings').select('*').eq('id', id).maybeSingle();
+  if (!before) fail(board, 'Бронь не найдена');
+
+  const name = str(form, 'name').slice(0, 120);
+  if (!name) fail(back, 'Укажите имя клиента');
+  const phone = normalizePhone(str(form, 'phone'));
+  if (!/^\+\d{7,15}$/.test(phone)) fail(back, `Некорректный телефон «${str(form, 'phone')}»: нужен номер вида +358 40 123 4567`);
+  const email = str(form, 'email');
+  if (email && !z.email().max(160).safeParse(email).success) fail(back, `Некорректный e-mail «${email}»`);
+  const address = str(form, 'address');
+  const postalCode = str(form, 'postal_code');
+  const city = str(form, 'city');
+  if (!address || !city) fail(back, 'Укажите адрес и город');
+  if (!/^\d{5}$/.test(postalCode)) fail(back, 'Индекс — это 5 цифр');
+  const company = str(form, 'company');
+  const parking = z.enum(PARKING).safeParse(str(form, 'parking'));
+
+  // the time is posted only when a new one was picked in the calendar
+  const date = str(form, 'date');
+  const time = str(form, 'time');
+  let moved = false;
+  if (date || time) {
+    if (before.status !== 'pending' && before.status !== 'confirmed') {
+      fail(back, 'Время можно менять только у брони, которая ждёт подтверждения или подтверждена');
+    }
+    if (!/^\d{4}-\d{2}-\d{2}$/.test(date) || !/^\d{2}:\d{2}$/.test(time)) fail(back, 'Выберите дату и время в календаре');
+    const settings = await getSettings();
+    const startsAt = zonedToUtc(date, parseHm(time), settings.timezone).toISOString();
+    if (Date.parse(startsAt) !== Date.parse(before.starts_at)) {
+      const result = await moveBooking(supabase, before, startsAt, busyEnd(startsAt, before.duration_min, settings.bufferMin));
+      if (result !== 'ok') fail(back, 'Это время уже занято. Выберите другое — остальные изменения тоже не сохранены.');
+      moved = true;
+    }
+  }
+
+  const {data: row, error} = await supabase
+    .from('bookings')
+    .update({
+      name,
+      phone,
+      email,
+      locale: z.enum(locales).catch(before.locale as Locale).parse(str(form, 'locale')),
+      customer_type: company ? 'business' : 'private',
+      company: company || null,
+      y_tunnus: company ? str(form, 'y_tunnus') || null : null,
+      address,
+      postal_code: postalCode,
+      city,
+      floor: str(form, 'floor') || null,
+      parking: parking.success ? parking.data : null,
+      notes: str(form, 'notes') || null
+    })
+    .eq('id', id)
+    .select('*')
+    .maybeSingle();
+  if (error || !row) fail(back, `${moved ? 'Время перенесено, но остальные изменения не сохранены: ' : ''}${error?.message ?? 'бронь не найдена'}`);
+
+  revalidatePath('/admin', 'layout');
+  const settings = await getSettings();
+  if (bool(form, 'notify')) {
+    if (!row.email) fail(back, 'Изменения сохранены. Письмо не отправлено: у брони нет e-mail клиента.');
+    const {data: items} = await supabase.from('booking_items').select('*').eq('booking_id', id).order('id');
+    const sent = await sendBookingEmails(bookingFromRows(row, items ?? []), settings, moved ? 'rescheduled' : 'updated', {
+      customerOnly: true
+    }).catch((e) => {
+      console.error('[admin] booking e-mail failed', e);
+      return false;
+    });
+    if (!sent) fail(back, 'Изменения сохранены, но письмо клиенту отправить не удалось. Проверьте настройки почты (SMTP).');
+  }
+  // back on the board, at the week the booking is in now
+  redirect(`/admin/bookings?week=${weekStart(utcToZoned(new Date(row.starts_at), settings.timezone).date)}#booking-${id}`);
+}
+
+/** The owner writes to the customer of a booking: their own text, sent from the site's address. */
+export async function sendBookingMessageAction(form: FormData) {
+  const {supabase} = await requireAdmin();
+  const id = str(form, 'id');
+  const board = bookingsBack(form);
+  const back = `${bookingEditHref(id, board)}#message`;
+  const text = str(form, 'message');
+  if (!text) fail(back, 'Напишите текст письма');
+  if (text.length > 5000) fail(back, 'Слишком длинное письмо: не больше 5000 знаков');
+
+  const [{data: row}, {data: items}, settings] = await Promise.all([
+    supabase.from('bookings').select('*').eq('id', id).maybeSingle(),
+    supabase.from('booking_items').select('*').eq('booking_id', id).order('id'),
+    getSettings()
+  ]);
+  if (!row) fail(board, 'Бронь не найдена');
+  if (!row.email) fail(back, 'У брони нет e-mail клиента: сначала добавьте его и сохраните');
+
+  const sent = await sendBookingMessage(bookingFromRows(row, items ?? []), settings, {
+    subject: str(form, 'subject').slice(0, 150) || undefined,
+    text
+  }).catch((e) => {
+    console.error('[admin] booking message failed', e);
+    return false;
+  });
+  if (!sent) fail(back, 'Письмо отправить не удалось. Проверьте настройки почты (SMTP).');
+  redirect(`${bookingEditHref(id, board)}&sent=1#message`);
 }
 
 // ---------- blocked times ----------

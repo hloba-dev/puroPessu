@@ -691,6 +691,17 @@
       "intro": "Hei {name}, varauksesi on vahvistettu. Nähdään sovittuna aikana!",
       "next": "Ilmoitamme, kun olemme matkalla. Tyhjennä kalusteet tavaroista ennen pesua — muuta ei tarvita."
     },
+    "updated": {
+      "subject": "Varauksesi {ref} tiedot on päivitetty — Puro",
+      "title": "Varauksesi tiedot on päivitetty",
+      "intro": "Hei {name}, päivitimme varauksesi tiedot. Ajantasaiset tiedot näkyvät alla.",
+      "next": "Jos jokin tiedoista ei pidä paikkaansa, vastaa tähän viestiin tai soita meille."
+    },
+    "message": {
+      "subject": "Viesti varauksestasi {ref} — Puro",
+      "title": "Viesti varauksestasi",
+      "greeting": "Hei {name},"
+    },
     "promo": "Alennus"
   },
   "pages": {

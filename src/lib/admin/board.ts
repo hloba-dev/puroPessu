@@ -111,3 +111,11 @@ export function searchTerm(raw: string): string {
     .trim()
     .slice(0, 60);
 }
+
+/** A link back to a view of the booking board, taken from a form or the URL: anything else falls back to the board itself. */
+export function bookingsBackPath(back: string): string {
+  return /^\/admin\/bookings(\?[\w=&.%:+-]*)?$/.test(back) ? back : '/admin/bookings';
+}
+
+/** The edit page of one booking, remembering the board view to return to. */
+export const bookingEditHref = (id: string | number, back: string) => `/admin/bookings/${id}/edit?back=${encodeURIComponent(back)}`;

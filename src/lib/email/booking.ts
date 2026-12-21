@@ -32,7 +32,9 @@ function itemsTable(booking: BookingRecord, locale: Locale) {
 const moneyRow = (label: string, value: string, bold = false) =>
   `<tr><td style="padding:6px 12px 6px 0;${bold ? 'font-weight:bold;border-top:1px solid #dbe1e8;padding-top:10px' : 'color:#5b6675'}">${label}</td><td style="padding:6px 0;text-align:right;white-space:nowrap;${bold ? 'font-weight:bold;font-size:18px;border-top:1px solid #dbe1e8;padding-top:10px' : ''}">${value}</td></tr>`;
 
-type Kind = 'created' | 'confirmed' | 'rescheduled' | 'cancelled';
+/** `updated`: the owner corrected the booking's details in /admin. */
+export type BookingMailKind = 'created' | 'confirmed' | 'rescheduled' | 'cancelled' | 'updated';
+type Kind = BookingMailKind;
 
 /** Customer e-mail in the language the booking was made in. */
 async function customerMail(booking: BookingRecord, settings: Settings, kind: Kind) {
@@ -86,7 +88,8 @@ async function ownerMail(booking: BookingRecord, settings: Settings, kind: Kind)
     created: 'Новая бронь',
     confirmed: 'Бронь подтверждена',
     rescheduled: 'Бронь перенесена клиентом',
-    cancelled: 'Бронь отменена клиентом'
+    cancelled: 'Бронь отменена клиентом',
+    updated: 'Данные брони изменены'
   };
   const when = formatBookingTime(booking.startsAt, 'ru', settings.timezone);
   const phoneDigits = booking.phone.replace(/\D/g, '');
@@ -130,10 +133,47 @@ ${moneyRow('Итого', formatEur(booking.totalCents, 'ru'), true)}
   });
 }
 
-/** `customerOnly`: the change was made by the owner in /admin, so only the customer needs to hear about it. */
+/**
+ * `customerOnly`: the change was made by the owner in /admin, so only the customer needs to hear about it.
+ * Resolves to whether the customer's e-mail went out.
+ */
 export async function sendBookingEmails(booking: BookingRecord, settings: Settings, kind: Kind, opts: {customerOnly?: boolean} = {}) {
-  await Promise.all([
+  const [customer] = await Promise.all([
     customerMail(booking, settings, kind),
     opts.customerOnly ? Promise.resolve() : ownerMail(booking, settings, kind)
   ]);
+  return customer;
+}
+
+/**
+ * A message the owner wrote to the customer in /admin: their own text, followed by the booking it is about.
+ * The frame around the text is in the customer's language. Resolves to whether it went out.
+ */
+export async function sendBookingMessage(booking: BookingRecord, settings: Settings, message: {subject?: string; text: string}) {
+  const locale = booking.locale;
+  const t = await getTranslations({locale, namespace: 'email'});
+  const paragraphs = message.text
+    .split(/\n{2,}/)
+    .map((p) => `<p style="margin:0 0 14px;line-height:1.6">${esc(p.trim()).replace(/\n/g, '<br>')}</p>`)
+    .join('');
+  const body = `
+<p style="margin:0 0 14px;line-height:1.6">${esc(t('message.greeting', {name: booking.name}))}</p>
+${paragraphs}
+<table role="presentation" cellpadding="0" cellspacing="0" style="font-size:15px;margin:18px 0 0">
+${emailRow(t('ref'), esc(booking.refCode))}
+${emailRow(t('when'), esc(formatBookingTime(booking.startsAt, locale, settings.timezone)))}
+${emailRow(t('address'), esc(`${booking.address}, ${booking.postalCode} ${booking.city}`))}
+</table>
+<p style="margin:16px 0 0;line-height:1.6">${esc(t('questions', {phone: settings.phone}))}</p>`;
+
+  return sendMail({
+    to: booking.email,
+    subject: message.subject || t('message.subject', {ref: booking.refCode}),
+    html: emailLayout({
+      title: esc(message.subject || t('message.title')),
+      body,
+      footer: `${esc(settings.legalName)} · ${esc(settings.phone)} · ${esc(settings.email)}`
+    }),
+    replyTo: settings.email
+  });
 }

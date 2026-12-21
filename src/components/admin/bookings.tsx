@@ -1,11 +1,10 @@
 import type {CSSProperties, ReactNode} from 'react';
 import Link from 'next/link';
 import {setBookingStatus} from '@/app/admin/actions';
-import {bookingsWord, layoutDay, weekStart, type Span} from '@/lib/admin/board';
+import {bookingEditHref, bookingsWord, layoutDay, weekStart, type Span} from '@/lib/admin/board';
 import {promoLabel} from '@/lib/booking/promo-details';
 import {toHm, utcToZoned} from '@/lib/booking/tz';
 import type {PromoDetails} from '@/lib/data/store';
-import {localizedPath} from '@/lib/seo';
 import type {Tables} from '@/lib/supabase/database.types';
 import {SubmitButton} from './SubmitButton';
 import {STATUS_RU, StatusBadge, StatusForm, adminBtn, adminBtnDanger, adminBtnPrimary, eur} from './ui';
@@ -149,16 +148,20 @@ export function StatusActions({b, back, upcoming}: {b: BoardBooking; back: strin
         </ActionForm>
       )}
       {active && upcoming && (
-        <a
-          href={localizedPath({pathname: '/varaa-aika/hallinnoi/[token]', params: {token: b.manage_token}}, 'ru')}
-          target="_blank"
-          rel="noopener"
-          className={adminBtn}
-          title="Откроется страница управления записью: там выбирается новое время, клиент получит письмо"
-        >
+        <Link href={`${bookingEditHref(b.id, back)}#time`} className={adminBtn} title="Выбрать другое время; клиенту можно отправить письмо">
           Перенести
-        </a>
+        </Link>
       )}
+      <Link href={bookingEditHref(b.id, back)} className={adminBtn} title="Исправить данные клиента, адрес, комментарий">
+        Изменить
+      </Link>
+      <Link
+        href={`${bookingEditHref(b.id, back)}#message`}
+        className={adminBtn}
+        title={b.email ? 'Написать клиенту письмо' : 'У брони нет e-mail: сначала добавьте его'}
+      >
+        Написать
+      </Link>
       {active && (
         <details className="relative">
           <summary className={`${adminBtnDanger} ${summaryReset}`}>Отменить…</summary>
@@ -260,9 +263,11 @@ export function BookingCard({
             >
               Маршрут
             </a>
-            <a href={`mailto:${b.email}`} className={`${adminBtn} max-w-full truncate`} title={b.email}>
-              {b.email}
-            </a>
+            {b.email && (
+              <a href={`mailto:${b.email}`} className={`${adminBtn} max-w-full truncate`} title={b.email}>
+                {b.email}
+              </a>
+            )}
           </p>
         </div>
         <div>

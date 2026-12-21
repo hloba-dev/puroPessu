@@ -691,6 +691,17 @@
       "intro": "Hi {name}, your booking is confirmed. See you at the agreed time!",
       "next": "We will let you know when we are on our way. Clear any items off the furniture before the cleaning — nothing else is needed."
     },
+    "updated": {
+      "subject": "Your booking {ref} has been updated — Puro",
+      "title": "Your booking details have been updated",
+      "intro": "Hello {name}, we have updated the details of your booking. The current details are below.",
+      "next": "If anything looks wrong, reply to this e-mail or give us a call."
+    },
+    "message": {
+      "subject": "A message about your booking {ref} — Puro",
+      "title": "A message about your booking",
+      "greeting": "Hello {name},"
+    },
     "promo": "Discount"
   },
   "pages": {

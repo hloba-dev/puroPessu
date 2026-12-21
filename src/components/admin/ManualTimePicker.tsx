@@ -23,10 +23,12 @@ interface Props {
   /** length of the visit; 0 while no items are chosen */
   durationMin: number;
   /** where the calendar comes from (replaceable so the picker can be rendered without the admin session) */
-  load?: typeof getManualAvailability;
+  load?: (durationMin: number) => ReturnType<typeof getManualAvailability>;
+  /** the day to open on (the day of the booking being moved); the first free day when it is not given */
+  initialDay?: string;
 }
 
-export function ManualTimePicker({durationMin, load = getManualAvailability}: Props) {
+export function ManualTimePicker({durationMin, load = getManualAvailability, initialDay}: Props) {
   const [state, setState] = useState<State>({status: 'idle'});
   const [month, setMonth] = useState<string | null>(null);
   const [day, setDay] = useState<string | null>(null);
@@ -44,7 +46,8 @@ export function ManualTimePicker({durationMin, load = getManualAvailability}: Pr
           if (cancelled) return;
           if ('error' in result) return setState({status: 'error'});
           const dates = Object.keys(result.days);
-          const firstFree = dates.find((d) => freeCount(result.days[d]) > 0) ?? dates[0];
+          const firstFree =
+            (initialDay && result.days[initialDay] ? initialDay : undefined) ?? dates.find((d) => freeCount(result.days[d]) > 0) ?? dates[0];
           setState({status: 'ready', days: result.days});
           setDay((current) => (current && result.days[current] ? current : firstFree));
           setMonth((current) => current ?? monthOf(firstFree));
@@ -55,7 +58,7 @@ export function ManualTimePicker({durationMin, load = getManualAvailability}: Pr
       cancelled = true;
       clearTimeout(timer);
     };
-  }, [durationMin, attempt, load]);
+  }, [durationMin, attempt, load, initialDay]);
 
   const days = state.status === 'ready' && durationMin > 0 ? state.days : null;
   const months = useMemo(() => (days ? [...new Set(Object.keys(days).map(monthOf))] : []), [days]);
