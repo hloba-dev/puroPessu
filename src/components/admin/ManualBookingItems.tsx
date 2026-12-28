@@ -1,13 +1,16 @@
 'use client';
 
-import {useEffect, useMemo, useRef, useState} from 'react';
-import {checkManualCustomer} from '@/app/admin/actions';
+import {useCallback, useEffect, useMemo, useRef, useState} from 'react';
+import {checkManualCustomer, getManualAvailability} from '@/app/admin/actions';
+import type {Master} from '@/lib/admin/masters';
 import {priceCart, type CartLine} from '@/lib/booking/cart';
+import {CUSHION, MAX_CUSHIONS, cushionCount} from '@/lib/booking/cushions';
 import {manualDiscountCents, type DiscountUnit, type PromoMode} from '@/lib/booking/manual-discount';
 import {describePromo, promoLabel} from '@/lib/booking/promo-details';
 import {formatDuration} from '@/lib/format';
 import {parseEuro} from '@/lib/money';
 import type {Catalog, Promotions} from '@/lib/types';
+import {MasterSelect} from './MasterSelect';
 import {ManualTimePicker} from './ManualTimePicker';
 
 interface Props {
@@ -15,6 +18,8 @@ interface Props {
   catalog: Catalog;
   minOrderCents: number;
   promotions: Promotions;
+  /** cleaners the owner can give the booking to; not passed for a worker, who books only for themselves */
+  masters?: Master[];
 }
 
 interface Row {
@@ -34,11 +39,14 @@ const eur = (cents: number) => `${(cents / 100).toLocaleString('ru-RU', {maximum
  * Items of a booking entered by hand: rows with their sums, the discount (automatic, the operator's own or none)
  * and the running total. The form fields keep their names, so the Server Action prices the booking again itself.
  */
-export function ManualBookingItems({catalog, minOrderCents, promotions}: Props) {
+export function ManualBookingItems({catalog, minOrderCents, promotions, masters = []}: Props) {
   const services = useMemo(() => catalog.services.filter((s) => s.isActive && !s.isAddon), [catalog]);
   const nextId = useRef(2);
   const root = useRef<HTMLDivElement>(null);
   const [rows, setRows] = useState<Row[]>([{id: 1, slug: '', qty: 1}]);
+  const [cushions, setCushions] = useState(0);
+  const [staffId, setStaffId] = useState(masters.length === 1 ? String(masters[0].id) : '');
+  const load = useCallback((duration: number) => getManualAvailability(duration, Number(staffId) || undefined), [staffId]);
   const [mode, setMode] = useState<PromoMode>('auto');
   const [discount, setDiscount] = useState('');
   const [unit, setUnit] = useState<DiscountUnit>('eur');
@@ -100,7 +108,8 @@ export function ManualBookingItems({catalog, minOrderCents, promotions}: Props) 
     minOrderCents,
     travelCents,
     promotions: mode === 'auto' ? promotions : null,
-    customer
+    customer,
+    cushions
   });
   const base = quote.subtotalCents + quote.minFillCents;
   const manualCents = mode === 'manual' ? manualDiscountCents(base, discount, unit) : 0;
@@ -183,6 +192,22 @@ export function ManualBookingItems({catalog, minOrderCents, promotions}: Props) 
           + Добавить позицию
         </button>
 
+        <label className="mt-5 flex flex-wrap items-center gap-x-3 gap-y-2 text-sm">
+          <span className="font-semibold">Декоративные подушки, шт.</span>
+          <input
+            name="cushions"
+            type="number"
+            min={0}
+            max={MAX_CUSHIONS}
+            className={input}
+            // .field is unlayered CSS with width: 100%, so a width utility would lose to it
+            style={{width: 90}}
+            value={cushions}
+            onChange={(e) => setCushions(cushionCount(e.target.value))}
+          />
+          <span className="text-muted">по {eur(CUSHION.priceCents)}; для скидки за количество предметов не считаются</span>
+        </label>
+
         <fieldset className="mt-6">
           <legend className="mb-2 text-sm font-semibold">Скидка</legend>
           <div className="space-y-2 text-sm">
@@ -258,7 +283,7 @@ export function ManualBookingItems({catalog, minOrderCents, promotions}: Props) 
 
       <aside className="rounded-xl border border-hairline p-4 text-sm" aria-label="Итог брони" data-testid="manual-summary">
         <h3 className="text-base font-semibold">Итог</h3>
-        {quote.lines.length === 0 ? (
+        {quote.lines.length === 0 && quote.cushions.qty === 0 ? (
           <p className="mt-2 text-muted">Выберите хотя бы одну позицию.</p>
         ) : (
           <dl className="mt-3 space-y-2">
@@ -266,6 +291,12 @@ export function ManualBookingItems({catalog, minOrderCents, promotions}: Props) 
               <dt className="text-muted">Чистка</dt>
               <dd data-sum="subtotal">{eur(quote.subtotalCents)}</dd>
             </div>
+            {quote.cushions.qty > 0 && (
+              <div className={`${summaryRow} text-xs text-muted`}>
+                <dt>в том числе подушки × {quote.cushions.qty}</dt>
+                <dd data-sum="cushions">{eur(quote.cushions.lineCents)}</dd>
+              </div>
+            )}
             {quote.minFillCents > 0 && (
               <div className={summaryRow}>
                 <dt className="text-muted">Доплата до минимума ({eur(minOrderCents)})</dt>
@@ -318,8 +349,13 @@ export function ManualBookingItems({catalog, minOrderCents, promotions}: Props) 
       </aside>
 
       <section className="border-t border-hairline pt-5 lg:col-span-2" aria-label="Дата и время">
+        {masters.length > 0 && (
+          <div className="mb-5">
+            <MasterSelect masters={masters} value={staffId} onChange={setStaffId} allowAny={masters.length > 1} />
+          </div>
+        )}
         <h3 className="mb-3 text-base font-semibold">Дата и время *</h3>
-        <ManualTimePicker durationMin={quote.durationMin} />
+        <ManualTimePicker durationMin={quote.durationMin} load={load} />
       </section>
     </div>
   );

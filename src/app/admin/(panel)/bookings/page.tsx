@@ -99,7 +99,7 @@ export default async function AdminBookingsPage({searchParams}: PageProps<'/admi
     view === 'week'
       ? supabase.from('blocked_times').select('*').lt('starts_at', dayStart(addDays(monday, 7))).gt('ends_at', dayStart(monday))
       : null,
-    view === 'week' ? supabase.from('staff').select('id').eq('is_active', true) : null
+    supabase.from('staff').select('id, name, is_active')
   ]);
 
   // photos attached by customers live in a private bucket: short-lived signed URLs for the admin
@@ -140,7 +140,8 @@ export default async function AdminBookingsPage({searchParams}: PageProps<'/admi
 
   // ---------- week board ----------
   const blockRows = blocked?.data ?? [];
-  const severalCleaners = (staff?.data?.length ?? 1) > 1;
+  const severalCleaners = (staff.data ?? []).filter((s) => s.is_active).length > 1;
+  const masterNames = new Map((staff.data ?? []).map((s) => [s.id, s.name]));
   const days: BoardDay[] = dates.map((date) => {
     const all = bookings.filter((b) => bookingTimes(b, tz).date === date);
     const live = all.filter((b) => b.status !== 'cancelled');
@@ -282,7 +283,7 @@ export default async function AdminBookingsPage({searchParams}: PageProps<'/admi
 
       {view === 'week' ? (
         <div className="mt-6">
-          <DayList days={days} tz={tz} back={self} now={now} />
+          <DayList days={days} tz={tz} back={self} now={now} masterNames={masterNames} />
         </div>
       ) : (
         <>
@@ -293,7 +294,7 @@ export default async function AdminBookingsPage({searchParams}: PageProps<'/admi
           </p>
           <ul className="mt-3 space-y-3">
             {bookings.map((b) => (
-              <BookingCard key={b.id} b={b} tz={tz} back={self} now={now} showDate />
+              <BookingCard key={b.id} b={b} tz={tz} back={self} now={now} showDate masterName={masterNames.get(b.staff_id)} />
             ))}
           </ul>
         </>

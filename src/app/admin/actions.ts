@@ -10,6 +10,7 @@ import {bookingEditHref, bookingsBackPath, weekStart} from '@/lib/admin/board';
 import {slugify, uniqueSlug} from '@/lib/admin/slug';
 import {blockFromRow, dayRangeInterval, planClose, planOpen, type DayRange} from '@/lib/booking/blocks';
 import {priceCart} from '@/lib/booking/cart';
+import {CUSHION, cushionCount} from '@/lib/booking/cushions';
 import {manualDiscountCents, PROMO_MODES, type DiscountUnit} from '@/lib/booking/manual-discount';
 import {describePromo} from '@/lib/booking/promo-details';
 import {PARKING, normalizePhone} from '@/lib/booking/schema';
@@ -125,11 +126,15 @@ export interface ManualDay {
 /**
  * The calendar of the manual booking form: for every day up to the booking horizon, which start times are free
  * for a visit of this length. Same rules as the online booking, except that no lead time is needed and that
- * the owner (not a worker) may also take any free time outside opening hours.
+ * the owner (not a worker) may also take any free time outside opening hours. The owner may ask for one
+ * cleaner's calendar; a worker always gets their own.
  */
-export async function getManualAvailability(durationMin: number): Promise<{days: Record<string, ManualDay>} | {error: true}> {
+export async function getManualAvailability(
+  durationMin: number,
+  staffId?: number
+): Promise<{days: Record<string, ManualDay>} | {error: true}> {
   const {staff} = await requireBookingCreator();
-  return manualAvailability(durationMin, staff);
+  return manualAvailability(durationMin, {staffId: staff?.staff_id ?? staffId, anyTime: !staff});
 }
 
 /**
@@ -138,17 +143,19 @@ export async function getManualAvailability(durationMin: number): Promise<{days:
  */
 export async function getBookingAvailability(
   bookingId: string,
-  durationMin: number
+  durationMin: number,
+  staffId?: number
 ): Promise<{days: Record<string, ManualDay>} | {error: true}> {
   const {supabase} = await requireAdmin();
   const {data: own} = await supabase.from('bookings').select('staff_id, starts_at, ends_at').eq('id', bookingId).maybeSingle();
   if (!own) return {error: true};
-  return manualAvailability(durationMin, null, own);
+  return manualAvailability(durationMin, {staffId, anyTime: true}, own);
 }
 
 async function manualAvailability(
   durationMin: number,
-  staff: {staff_id: number} | null,
+  /** `staffId`: one cleaner's calendar instead of everybody's; `anyTime`: outside opening hours too (owner only) */
+  {staffId, anyTime}: {staffId?: number; anyTime: boolean},
   /** the booking being moved: its own time is not in the way */
   own?: {staff_id: number | null; starts_at: string; ends_at: string}
 ): Promise<{days: Record<string, ManualDay>} | {error: true}> {
@@ -169,6 +176,9 @@ async function manualAvailability(
       );
       if (index >= 0) busy.splice(index, 1);
     }
+    const staffIds = staffId ? schedule.staffIds.filter((id) => id === staffId) : schedule.staffIds;
+    // one cleaner's calendar lists as taken only what is in that cleaner's way
+    const shownBusy = staffId ? busy.filter((b) => b.staffId === null || b.staffId === staffId) : busy;
     const days: Record<string, ManualDay> = {};
     for (let i = 0; i <= settings.bookingHorizonDays; i++) {
       const date = addDays(today, i);
@@ -177,14 +187,12 @@ async function manualAvailability(
           date,
           durationMin: duration,
           settings: {...settings, leadTimeHours: 0},
-          // a worker books only their own time
-          staffIds: staff ? schedule.staffIds.filter((id) => id === staff.staff_id) : schedule.staffIds,
+          staffIds,
           busy,
           now,
-          // only the owner books outside opening hours
-          anyTime: !staff
+          anyTime
         }),
-        busy: dayBusyRanges(date, busy, settings.timezone).map((r) =>
+        busy: dayBusyRanges(date, shownBusy, settings.timezone).map((r) =>
           r.from === 0 && r.to === 24 * 60 ? 'весь день' : `${toHm(r.from)}–${toHm(r.to)}`
         )
       };
@@ -206,7 +214,8 @@ export async function createManualBooking(form: FormData) {
   const cart = slugs
     .map((slug, i) => ({slug, qty: qtys[i], options: [] as string[], veryDirty: false}))
     .filter((line) => line.slug && line.qty > 0);
-  if (cart.length === 0) fail(back, 'Добавьте хотя бы одну позицию');
+  const cushions = cushionCount(str(form, 'cushions'));
+  if (cart.length === 0 && cushions === 0) fail(back, 'Добавьте хотя бы одну позицию');
 
   const postalCode = str(form, 'postal_code');
   const travel = quoteTravel(await getStore().findPostalCode(postalCode), settings);
@@ -218,7 +227,8 @@ export async function createManualBooking(form: FormData) {
     travelCents: travel.status === 'ok' ? travel.feeCents : money(form, 'travel_eur', back),
     // 'auto': the same discounts and bundle offers as in the online booking
     promotions: promoMode === 'auto' ? settings.promotions : null,
-    customer
+    customer,
+    cushions
   });
   if (quote.invalid.length > 0 || quote.durationMin <= 0) fail(back, `Недоступные позиции: ${quote.invalid.join(', ')}`);
 
@@ -240,7 +250,10 @@ export async function createManualBooking(form: FormData) {
   const time = str(form, 'time');
   if (!/^\d{4}-\d{2}-\d{2}$/.test(date) || !/^\d{2}:\d{2}$/.test(time)) fail(back, 'Укажите дату и время');
   const startsAt = zonedToUtc(date, parseHm(time), settings.timezone).toISOString();
+  const endsAt = busyEnd(startsAt, quote.durationMin, settings.bufferMin);
   const locale = z.enum(locales).catch('fi').parse(str(form, 'locale')) as Locale;
+  // a worker's booking is their own; the owner picks a cleaner or leaves it to the first free one
+  const staffId = staff ? staff.staff_id : int(form, 'staff_id') || null;
 
   const result = await getStore().createBooking({
     locale,
@@ -255,7 +268,7 @@ export async function createManualBooking(form: FormData) {
     city: str(form, 'city'),
     notes: str(form, 'notes') || undefined,
     startsAt,
-    endsAt: busyEnd(startsAt, quote.durationMin, settings.bufferMin),
+    endsAt,
     durationMin: quote.durationMin,
     subtotalCents: quote.subtotalCents,
     travelCents: quote.travelCents,
@@ -265,36 +278,51 @@ export async function createManualBooking(form: FormData) {
     discountCents: 0,
     totalCents,
     marketingConsent: false,
-    items: quote.lines.map((line) => ({
-      serviceId: line.service.id,
-      serviceSlug: line.service.slug,
-      name: l10n(line.service.name, locale),
-      optionIds: [],
-      optionSlugs: [],
-      qty: line.qty,
-      unitPriceCents: line.unitCents,
-      durationMin: line.durationMin,
-      veryDirty: false
-    }))
+    items: [
+      ...quote.lines.map((line) => ({
+        serviceId: line.service.id,
+        serviceSlug: line.service.slug,
+        name: l10n(line.service.name, locale),
+        optionIds: [],
+        optionSlugs: [],
+        qty: line.qty,
+        unitPriceCents: line.unitCents,
+        durationMin: line.durationMin,
+        veryDirty: false
+      })),
+      ...(quote.cushions.qty > 0
+        ? [
+            {
+              serviceId: null,
+              serviceSlug: CUSHION.slug,
+              name: l10n(CUSHION.name, locale),
+              optionIds: [],
+              optionSlugs: [],
+              qty: quote.cushions.qty,
+              unitPriceCents: CUSHION.priceCents,
+              durationMin: quote.cushions.durationMin,
+              veryDirty: false
+            }
+          ]
+        : [])
+    ]
   });
   if (!result.ok) fail(back, result.error === 'slot_taken' ? 'Это время уже занято' : 'Не удалось создать бронь');
 
   // a booking entered by the owner or a worker is confirmed straight away
-  if (staff) {
-    const db = createServiceClient();
-    // the slot goes to the first free cleaner; a worker's booking must be their own, or they would not see it
-    if (result.booking.staffId !== staff.staff_id) {
-      const moved = await db.from('bookings').update({staff_id: staff.staff_id}).eq('id', result.booking.id);
-      if (moved.error) {
-        await db.from('bookings').delete().eq('id', result.booking.id);
-        fail(back, moved.error.code === '23P01' ? 'Это время у вас уже занято' : 'Не удалось создать бронь');
-      }
+  const db = staff ? createServiceClient() : (await requireAdmin()).supabase;
+  // the slot goes to the first free cleaner: hand it over, or the chosen one would not see it at /staff
+  if (staffId && result.booking.staffId !== staffId) {
+    const moved = await moveBooking(db, result.booking.id, [staffId], startsAt, endsAt).catch((e) => {
+      console.error('[admin] assigning the booking failed', e);
+      return 'failed' as const;
+    });
+    if (moved !== 'ok') {
+      await db.from('bookings').delete().eq('id', result.booking.id);
+      fail(back, moved === 'failed' ? 'Не удалось создать бронь' : staff ? 'Это время у вас уже занято' : 'У этого мастера это время уже занято');
     }
-    await db.from('bookings').update({status: 'confirmed'}).eq('id', result.booking.id);
-  } else {
-    const {supabase} = await requireAdmin();
-    await supabase.from('bookings').update({status: 'confirmed'}).eq('id', result.booking.id);
   }
+  await db.from('bookings').update({status: 'confirmed'}).eq('id', result.booking.id);
   if (bool(form, 'send_email') && result.booking.email) {
     await sendBookingEmails({...result.booking, status: 'confirmed'}, settings, 'confirmed', {customerOnly: true}).catch(() => undefined);
   }
@@ -307,18 +335,19 @@ export async function createManualBooking(form: FormData) {
 // ---------- editing a booking ----------
 
 /**
- * Moves a booking to a new time: its own cleaner first, then any other who is free. The exclusion
- * constraint has the last word, so two bookings can never end up on the same cleaner at once.
+ * Gives a booking a time and the first of these cleaners who is free then. The exclusion constraint has
+ * the last word, so two bookings can never end up on the same cleaner at once.
  */
 async function moveBooking(
-  supabase: Awaited<ReturnType<typeof requireAdmin>>['supabase'],
-  booking: {id: string; staff_id: number | null},
+  supabase: ReturnType<typeof createServiceClient> | Awaited<ReturnType<typeof requireAdmin>>['supabase'],
+  bookingId: string,
+  staffIds: number[],
   startsAt: string,
   endsAt: string
 ): Promise<'ok' | 'slot_taken'> {
-  const {data: staff, error} = await supabase.from('staff').select('id').eq('is_active', true).order('id');
+  const {data: staff, error} = await supabase.from('staff').select('id').eq('is_active', true).in('id', staffIds);
   if (error) throw error;
-  const ids = staff.map((s) => s.id).sort((a, b) => Number(b === booking.staff_id) - Number(a === booking.staff_id));
+  const ids = staffIds.filter((id) => staff.some((s) => s.id === id));
   for (const staffId of ids) {
     const blocked = await supabase
       .from('blocked_times')
@@ -329,7 +358,7 @@ async function moveBooking(
       .limit(1);
     if (blocked.error) throw blocked.error;
     if (blocked.data.length > 0) continue;
-    const moved = await supabase.from('bookings').update({starts_at: startsAt, ends_at: endsAt, staff_id: staffId}).eq('id', booking.id);
+    const moved = await supabase.from('bookings').update({starts_at: startsAt, ends_at: endsAt, staff_id: staffId}).eq('id', bookingId);
     if (!moved.error) return 'ok';
     // 23P01: this cleaner already has a booking then — try the next one
     if (moved.error.code !== '23P01') throw moved.error;
@@ -339,7 +368,7 @@ async function moveBooking(
 
 /**
  * The owner corrects a booking: contact details, address, notes and, for a booking that is still ahead
- * of us (pending or confirmed), its time. The items and the price stay as they were booked.
+ * of us (pending or confirmed), its time and cleaner. The items and the price stay as they were booked.
  */
 export async function updateBooking(form: FormData) {
   const {supabase} = await requireAdmin();
@@ -367,18 +396,31 @@ export async function updateBooking(form: FormData) {
   // the time is posted only when a new one was picked in the calendar
   const date = str(form, 'date');
   const time = str(form, 'time');
+  // the cleaner is posted while the booking can still be moved
+  const staffId = int(form, 'staff_id') || before.staff_id;
+  let startsAt = before.starts_at;
+  let endsAt = before.ends_at;
   let moved = false;
-  if (date || time) {
+  if (date || time || staffId !== before.staff_id) {
     if (before.status !== 'pending' && before.status !== 'confirmed') {
-      fail(back, 'Время можно менять только у брони, которая ждёт подтверждения или подтверждена');
+      fail(back, 'Время и мастера можно менять только у брони, которая ждёт подтверждения или подтверждена');
     }
+  }
+  if (date || time) {
     if (!/^\d{4}-\d{2}-\d{2}$/.test(date) || !/^\d{2}:\d{2}$/.test(time)) fail(back, 'Выберите дату и время в календаре');
     const settings = await getSettings();
-    const startsAt = zonedToUtc(date, parseHm(time), settings.timezone).toISOString();
-    if (Date.parse(startsAt) !== Date.parse(before.starts_at)) {
-      const result = await moveBooking(supabase, before, startsAt, busyEnd(startsAt, before.duration_min, settings.bufferMin));
-      if (result !== 'ok') fail(back, 'Это время уже занято. Выберите другое — остальные изменения тоже не сохранены.');
+    const picked = zonedToUtc(date, parseHm(time), settings.timezone).toISOString();
+    if (Date.parse(picked) !== Date.parse(before.starts_at)) {
+      startsAt = picked;
+      endsAt = busyEnd(picked, before.duration_min, settings.bufferMin);
       moved = true;
+    }
+  }
+  const reassigned = staffId !== before.staff_id;
+  if (moved || reassigned) {
+    const result = await moveBooking(supabase, id, [staffId], startsAt, endsAt);
+    if (result !== 'ok') {
+      fail(back, 'У этого мастера это время занято. Выберите другое время или другого мастера — остальные изменения тоже не сохранены.');
     }
   }
 
@@ -402,7 +444,7 @@ export async function updateBooking(form: FormData) {
     .eq('id', id)
     .select('*')
     .maybeSingle();
-  if (error || !row) fail(back, `${moved ? 'Время перенесено, но остальные изменения не сохранены: ' : ''}${error?.message ?? 'бронь не найдена'}`);
+  if (error || !row) fail(back, `${moved || reassigned ? 'Время и мастер сохранены, но остальные изменения не сохранены: ' : ''}${error?.message ?? 'бронь не найдена'}`);
 
   revalidatePath('/admin', 'layout');
   const settings = await getSettings();

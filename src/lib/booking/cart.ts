@@ -1,4 +1,5 @@
 import type {Catalog, Promotions, Service} from '@/lib/types';
+import {CUSHION, cushionCount} from './cushions';
 
 /** One line of the booking cart, as sent by the client. Prices never come from the client. */
 export interface CartLine {
@@ -27,6 +28,8 @@ export interface Quote {
   lines: PricedLine[];
   /** slugs that cannot be booked: unknown, inactive or price-list-only services */
   invalid: string[];
+  /** decorative cushions of a booking entered by hand: part of the subtotal, but not of `itemCount` */
+  cushions: {qty: number; lineCents: number; durationMin: number};
   subtotalCents: number;
   /** top-up to the minimum order, shown as its own row */
   minFillCents: number;
@@ -151,6 +154,8 @@ export function priceCart(
     /** omit to price without discounts and bundles */
     promotions?: Promotions | null;
     customer?: CustomerKind;
+    /** number of decorative cushions (bookings entered by hand only) */
+    cushions?: number;
   }
 ): Quote {
   const activeCategories = new Set(catalog.categories.filter((c) => c.isActive).map((c) => c.id));
@@ -180,7 +185,9 @@ export function priceCart(
     });
   }
 
-  const subtotalCents = lines.reduce((sum, l) => sum + l.lineCents, 0);
+  const cushionQty = cushionCount(opts.cushions ?? 0);
+  const cushions = {qty: cushionQty, lineCents: cushionQty * CUSHION.priceCents, durationMin: cushionQty * CUSHION.durationMin};
+  const subtotalCents = lines.reduce((sum, l) => sum + l.lineCents, cushions.lineCents);
   const minFillCents = subtotalCents > 0 ? Math.max(0, opts.minOrderCents - subtotalCents) : 0;
   const travelCents = subtotalCents > 0 ? (opts.travelCents ?? 0) : 0;
 
@@ -230,6 +237,7 @@ export function priceCart(
   return {
     lines,
     invalid,
+    cushions,
     subtotalCents,
     minFillCents,
     travelCents,
@@ -241,7 +249,7 @@ export function priceCart(
     promoKind,
     discountCents,
     totalCents: beforeDiscount - discountCents,
-    durationMin: lines.reduce((sum, l) => sum + l.durationMin, 0),
+    durationMin: lines.reduce((sum, l) => sum + l.durationMin, cushions.durationMin),
     hasFromPrice: lines.some((l) => l.service.priceFrom),
     needsEstimate: lines.some((l) => l.veryDirty || l.service.priceFrom),
     giftCardApplicable

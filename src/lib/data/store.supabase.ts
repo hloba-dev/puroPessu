@@ -89,7 +89,7 @@ export function bookingFromRows(row: Tables<'bookings'>, items: Tables<'booking_
     giftCardCode: row.gift_card_code ?? undefined,
     marketingConsent: row.marketing_consent,
     items: items.map((i) => ({
-      serviceId: i.service_id ?? 0,
+      serviceId: i.service_id,
       serviceSlug: i.service_slug,
       name: i.name,
       optionIds: i.option_ids,

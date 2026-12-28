@@ -7,6 +7,7 @@ import {bookingTimes, fmtDayLong, type BoardBooking} from '@/components/admin/bo
 import {AdminPage, Card, StatusBadge, adminBtn, adminBtnPrimary, adminInput, eur} from '@/components/admin/ui';
 import {requireAdmin} from '@/lib/admin/auth';
 import {bookingsBackPath} from '@/lib/admin/board';
+import {getMasters} from '@/lib/admin/masters';
 import {PARKING} from '@/lib/booking/schema';
 import {toHm} from '@/lib/booking/tz';
 import {getSettings} from '@/lib/data/public';
@@ -23,7 +24,7 @@ const PARKING_RU: Record<(typeof PARKING)[number], string> = {
 
 export default async function AdminEditBookingPage({params, searchParams}: PageProps<'/admin/bookings/[id]/edit'>) {
   const {supabase} = await requireAdmin();
-  const [{id}, query, settings] = await Promise.all([params, searchParams, getSettings()]);
+  const [{id}, query, settings, masters] = await Promise.all([params, searchParams, getSettings(), getMasters(supabase)]);
   const {data} = await supabase.from('bookings').select('*, booking_items(name, qty, very_dirty)').eq('id', id).maybeSingle();
   if (!data) notFound();
   // the generated types do not know the bookings → booking_items relation (the board page casts the same way)
@@ -121,10 +122,17 @@ export default async function AdminEditBookingPage({params, searchParams}: PageP
           <p className="mt-3 text-sm text-muted">Транспортный сбор при смене индекса не пересчитывается.</p>
         </Card>
 
-        <Card title="Время" className="scroll-mt-6 xl:col-span-2">
+        <Card title="Мастер и время" className="scroll-mt-6 xl:col-span-2">
           <div id="time" className="scroll-mt-24">
             {movable ? (
-              <EditBookingTime bookingId={b.id} durationMin={b.duration_min} day={t.date} current={when} />
+              <EditBookingTime
+                bookingId={b.id}
+                durationMin={b.duration_min}
+                day={t.date}
+                current={when}
+                masters={masters.filter((m) => m.isActive || m.id === b.staff_id)}
+                currentStaffId={b.staff_id}
+              />
             ) : (
               <p>
                 <strong>{when}</strong>

@@ -7,7 +7,8 @@ import {memoryStore} from './store.memory';
 import {supabaseStore} from './store.supabase';
 
 export interface BookingItemInput {
-  serviceId: number;
+  /** null: not a row of the catalog (decorative cushions) */
+  serviceId: number | null;
   serviceSlug: string;
   name: string;
   optionIds: number[];

@@ -13,8 +13,28 @@ const promotions = seedSettings.promotions;
 const price = (
   cart: CartLine[],
   customer: 'first' | 'repeat' | 'unknown',
-  extra: {travelCents?: number; promotions?: Promotions; giftCard?: GiftCardValue} = {}
+  extra: {travelCents?: number; promotions?: Promotions; giftCard?: GiftCardValue; cushions?: number} = {}
 ) => priceCart(cart, catalog, {minOrderCents: seedSettings.minOrderCents, promotions, customer, ...extra});
+
+describe('decorative cushions of a manual booking', () => {
+  it('cost 10 € and 5 minutes each but do not count as items', () => {
+    const plain = price([line('sofa-3'), line('armchair')], 'unknown');
+    const q = price([line('sofa-3'), line('armchair')], 'unknown', {cushions: 4});
+    expect(q.subtotalCents - plain.subtotalCents).toBe(4000);
+    expect(q.durationMin - plain.durationMin).toBe(20);
+    expect(q.itemCount).toBe(2);
+    expect(q.percent).toBe(0);
+    expect(q.lines).toHaveLength(2);
+  });
+
+  it('count towards the minimum order and take part in the percentage discount', () => {
+    const q = price([line('armchair')], 'first', {cushions: 2});
+    expect(q.subtotalCents).toBe(7000);
+    expect(q.minFillCents).toBe(3000);
+    const big = price([line('sofa-3')], 'first', {cushions: 2});
+    expect(big.promoCents).toBe(Math.round((16900 * promotions.firstOrderPct) / 100));
+  });
+});
 
 describe('seed follows the price sheet', () => {
   const eur = (slug: string) => seedServices.find((s) => s.slug === slug)!.priceCents / 100;

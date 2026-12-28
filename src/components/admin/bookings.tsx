@@ -201,6 +201,7 @@ export function BookingCard({
   back,
   now,
   showDate = false,
+  masterName,
   actions
 }: {
   b: BoardBooking;
@@ -208,6 +209,8 @@ export function BookingCard({
   back: string;
   now: number;
   showDate?: boolean;
+  /** whose booking it is (the owner's board) */
+  masterName?: string;
   /** replaces the owner's status buttons (the worker area passes its own); null = no buttons at all */
   actions?: ReactNode;
 }) {
@@ -228,6 +231,7 @@ export function BookingCard({
           </p>
           <p className="text-sm text-muted">
             {workTime(b.duration_min)} работы · {b.ref_code} · язык: {b.locale}
+            {masterName && ` · мастер: ${masterName}`}
           </p>
         </div>
         <div className="flex items-center gap-3">
@@ -552,7 +556,19 @@ export function DayStrip({days}: {days: BoardDay[]}) {
 }
 
 /** The week as a list: every day with its bookings in full, free days in one line. */
-export function DayList({days, tz, back, now}: {days: BoardDay[]; tz: string; back: string; now: number}) {
+export function DayList({
+  days,
+  tz,
+  back,
+  now,
+  masterNames
+}: {
+  days: BoardDay[];
+  tz: string;
+  back: string;
+  now: number;
+  masterNames?: Map<number, string>;
+}) {
   return (
     <div className="space-y-6">
       {days.map((day) => (
@@ -573,7 +589,7 @@ export function DayList({days, tz, back, now}: {days: BoardDay[]; tz: string; ba
           {day.bookings.length > 0 && (
             <ul className="mt-3 space-y-3">
               {day.bookings.map((b) => (
-                <BookingCard key={b.id} b={b} tz={tz} back={back} now={now} />
+                <BookingCard key={b.id} b={b} tz={tz} back={back} now={now} masterName={masterNames?.get(b.staff_id)} />
               ))}
             </ul>
           )}

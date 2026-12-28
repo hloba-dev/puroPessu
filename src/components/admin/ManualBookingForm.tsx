@@ -1,5 +1,6 @@
 import Link from 'next/link';
 import {createManualBooking} from '@/app/admin/actions';
+import type {Master} from '@/lib/admin/masters';
 import type {Catalog, Settings} from '@/lib/types';
 import {ManualBookingItems} from './ManualBookingItems';
 import {Card, adminBtn, adminBtnPrimary, adminInput} from './ui';
@@ -10,7 +11,18 @@ const label = 'mb-1 block text-sm text-muted';
  * The manual booking form: the owner's in the admin panel and, with the "creates bookings" permission,
  * a worker's at /staff. The action decides who is asking and where to return.
  */
-export function ManualBookingForm({catalog, settings, cancelHref}: {catalog: Catalog; settings: Settings; cancelHref: string}) {
+export function ManualBookingForm({
+  catalog,
+  settings,
+  cancelHref,
+  masters
+}: {
+  catalog: Catalog;
+  settings: Settings;
+  cancelHref: string;
+  /** owner only: the cleaners to choose from */
+  masters?: Master[];
+}) {
   return (
     <form action={createManualBooking} className="grid gap-6 xl:grid-cols-2">
       <Card title="Клиент">
@@ -72,7 +84,7 @@ export function ManualBookingForm({catalog, settings, cancelHref}: {catalog: Cat
       </Card>
 
       <Card title="Позиции и время" className="xl:col-span-2">
-        <ManualBookingItems catalog={catalog} minOrderCents={settings.minOrderCents} promotions={settings.promotions} />
+        <ManualBookingItems catalog={catalog} minOrderCents={settings.minOrderCents} promotions={settings.promotions} masters={masters} />
         <p className="mt-4 text-sm text-muted">
           Цена, длительность и доплата до минимального заказа считаются по каталогу и пересчитываются при сохранении. В
           календаре видно свободное и занятое время; занятое выбрать нельзя, и при сохранении оно проверяется ещё раз. В
